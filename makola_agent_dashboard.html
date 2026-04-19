@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1B5E3B">
+<title>Makola PRO — Agent Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1B5E3B; --green2: #2E7D52; --green3: #E8F5E9;
+  --gold: #F9A825; --gold2: #FFF8E1;
+  --red: #E53935; --red2: #FFEBEE;
+  --blue: #1565C0; --blue2: #E3F2FD;
+  --bg: #F4F1EC; --white: #FFFFFF;
+  --text: #1A1A1A; --muted: #7B7165;
+  --border: #E0D9CF;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);font-size:14px;}
+.topbar{background:var(--green);color:#fff;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(0,0,0,.2);}
+.topbar-brand{font-size:1.2rem;font-weight:900;display:flex;align-items:center;gap:10px;}
+.topbar-brand span{background:var(--gold);color:var(--green);border-radius:8px;padding:3px 10px;font-size:.7rem;font-weight:900;letter-spacing:.06em;}
+.kpi-bar{background:var(--green2);padding:14px 24px;display:flex;gap:32px;overflow-x:auto;scrollbar-width:none;}
+.kpi-bar::-webkit-scrollbar{display:none;}
+.kpi-item{text-align:center;flex-shrink:0;}
+.kpi-val{font-size:1.5rem;font-weight:900;color:#fff;}
+.kpi-lbl{font-size:.62rem;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.08em;margin-top:2px;}
+.content{max-width:1400px;margin:0 auto;padding:24px 20px;}
+.nav-tabs{display:flex;gap:4px;margin-bottom:24px;background:var(--white);border-radius:16px;padding:6px;box-shadow:var(--shadow);}
+.nav-tab{flex:1;padding:10px 16px;border-radius:12px;font-weight:700;font-size:.82rem;cursor:pointer;border:none;background:transparent;font-family:'Nunito',sans-serif;color:var(--muted);transition:.15s;text-align:center;}
+.nav-tab.active{background:var(--green);color:#fff;}
+.nav-tab:hover:not(.active){background:var(--green3);color:var(--green);}
+.panel{display:none;} .panel.active{display:block;}
+.card{background:var(--white);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px;}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.card-title{font-size:1rem;font-weight:800;}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--white);border-radius:16px;padding:18px 16px;box-shadow:var(--shadow);border-top:4px solid transparent;}
+.stat-card.green{border-top-color:var(--green);}
+.stat-card.gold{border-top-color:var(--gold);}
+.stat-card.red{border-top-color:var(--red);}
+.stat-card.blue{border-top-color:var(--blue);}
+.stat-icon{font-size:1.6rem;margin-bottom:8px;}
+.stat-val{font-size:1.8rem;font-weight:900;line-height:1;}
+.stat-lbl{font-size:.7rem;font-weight:700;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.06em;}
+.stat-sub{font-size:.75rem;color:var(--muted);margin-top:6px;}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:99px;font-weight:700;cursor:pointer;font-size:.8rem;border:none;transition:.15s;font-family:'Nunito',sans-serif;}
+.btn:active{transform:scale(0.96);}
+.btn-green{background:var(--green);color:#fff;}
+.btn-gold{background:var(--gold);color:var(--green);}
+.btn-red{background:var(--red);color:#fff;}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-outline{background:transparent;border:2px solid var(--border);color:var(--text);}
+.btn-sm{padding:6px 12px;font-size:.72rem;}
+.btn-lg{padding:12px 24px;font-size:.9rem;}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.7rem;font-weight:800;}
+.badge-green{background:var(--green3);color:var(--green);}
+.badge-gold{background:var(--gold2);color:#a06800;}
+.badge-red{background:var(--red2);color:var(--red);}
+.badge-blue{background:var(--blue2);color:var(--blue);}
+.badge-gray{background:#f3f4f6;color:#6b7280;}
+.table-wrap{overflow-x:auto;margin-top:8px;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:10px 12px;text-align:left;border-bottom:2px solid var(--border);white-space:nowrap;}
+tbody td{padding:12px 12px;font-size:.82rem;border-bottom:1px solid var(--border);font-weight:600;vertical-align:middle;}
+tbody tr:hover{background:var(--bg);}
+tbody tr:last-child td{border-bottom:none;}
+.search-bar{width:100%;padding:12px 16px;border:2px solid var(--border);border-radius:12px;font-size:.9rem;font-weight:600;font-family:'Nunito',sans-serif;outline:none;background:var(--bg);}
+.search-bar:focus{border-color:var(--green);background:#fff;}
+.field{width:100%;padding:12px 14px;border:2px solid var(--border);border-radius:12px;font-size:.88rem;font-weight:600;font-family:'Nunito',sans-serif;outline:none;transition:.2s;background:var(--bg);margin-bottom:12px;}
+.field:focus{border-color:var(--green);background:#fff;}
+.form-label{font-size:.8rem;font-weight:800;margin-bottom:6px;display:block;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:none;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;animation:fadeIn .2s;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-sheet{background:var(--white);border-radius:24px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:28px 24px;animation:slideUp .25s ease;}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-title{font-size:1.2rem;font-weight:900;margin-bottom:20px;}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.pill{padding:6px 14px;border-radius:99px;border:2px solid var(--border);font-size:.75rem;font-weight:700;cursor:pointer;transition:.15s;background:var(--white);}
+.pill.active{background:var(--green);color:#fff;border-color:var(--green);}
+.dpd-0{color:var(--green);}
+.dpd-low{color:var(--gold);}
+.dpd-high{color:var(--red);}
+.progress-bar-bg{background:var(--border);border-radius:99px;height:8px;overflow:hidden;}
+.progress-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--gold));}
+.alert-box{border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;}
+.alert-box.warn{background:#FFF3CD;border-left:4px solid var(--gold);}
+.alert-box.danger{background:var(--red2);border-left:4px solid var(--red);}
+.alert-box.success{background:var(--green3);border-left:4px solid var(--green);}
+.alert-icon{font-size:1.2rem;flex-shrink:0;}
+.alert-title{font-weight:800;font-size:.85rem;}
+.alert-text{font-size:.75rem;color:var(--muted);font-weight:600;margin-top:2px;}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+#toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--green);color:#fff;padding:10px 20px;border-radius:99px;font-weight:700;font-size:.82rem;z-index:999;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.2);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.error{background:var(--red);}
+.client-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;flex-shrink:0;color:#fff;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">🌿 Makola Trade PRO <span>AGENT DASHBOARD</span></div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button class="btn btn-gold btn-sm" onclick="openModal('modalNewClient')">+ New Client</button>
+    <button class="btn btn-outline btn-sm" onclick="openModal('modalNewLoan')">+ Loan</button>
+    <button class="btn btn-outline btn-sm" onclick="exportCSV()" title="Export all data">📤 Export</button>
+  </div>
+</div>
+
+<!-- KPI Bar -->
+<div class="kpi-bar" id="kpiBar"></div>
+
+<div class="content">
+  <!-- Tabs -->
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+    <button class="nav-tab" onclick="showTab('clients',this)">👥 Clients</button>
+    <button class="nav-tab" onclick="showTab('loans',this)">🏦 Loans</button>
+    <button class="nav-tab" onclick="showTab('savings',this)">🐖 Savings</button>
+    <button class="nav-tab" onclick="showTab('accounts',this)">🔑 Accounts</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="panel active" id="tab-dashboard">
+    <div class="grid-4" id="dashKpis"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;" class="dash-grid">
+      <div class="card">
+        <div class="card-head"><span class="card-title">🚨 At-Risk Loans</span></div>
+        <div id="atRiskLoans"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><span class="card-title">⭐ Top Performing Clients</span></div>
+        <div id="topClients"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">📈 Recent Activity</span></div>
+      <div id="recentActivity"></div>
+    </div>
+  </div>
+
+  <!-- CLIENTS -->
+  <div class="panel" id="tab-clients">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">👥 All Clients (<span id="clientCount">0</span>)</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-green btn-sm" onclick="openModal('modalNewClient')">+ Register Client</button>
+        </div>
+      </div>
+      <input class="search-bar" placeholder="🔍 Search by name, phone, account..." id="clientSearch" oninput="renderClients()">
+      <div class="pill-row" style="margin-top:12px;">
+        <div class="pill active" data-f="all" onclick="setClientFilter(this)">All</div>
+        <div class="pill" data-f="active" onclick="setClientFilter(this)">✅ Active</div>
+        <div class="pill" data-f="blacklisted" onclick="setClientFilter(this)">🚫 Blacklisted</div>
+      </div>
+      <div class="table-wrap"><table id="clientTable">
+        <thead><tr><th>Client</th><th>Account</th><th>Phone</th><th>Business</th><th>Location</th><th>Score</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="clientRows"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- LOANS -->
+  <div class="panel" id="tab-loans">
+    <div class="grid-4" id="loanKpis"></div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">🏦 Loan Portfolio</span>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-green btn-sm" onclick="openModal('modalNewLoan')">+ New Loan</button>
+          <button class="btn btn-outline btn-sm" onclick="printLoans()">🖨️ Print</button>
+        </div>
+      </div>
+      <div class="pill-row">
+        <div class="pill active" data-f="all" onclick="setLoanFilter(this)">All</div>
+        <div class="pill" data-f="active" onclick="setLoanFilter(this)">🟢 Active</div>
+        <div class="pill" data-f="overdue" onclick="setLoanFilter(this)">🔴 Overdue</div>
+        <div class="pill" data-f="repaid" onclick="setLoanFilter(this)">✅ Repaid</div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Client</th><th>Account</th><th>Amount</th><th>Total Repayable</th><th>Repaid</th><th>Remaining</th><th>Progress</th><th>DPD</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="loanRows"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- SAVINGS -->
+  <div class="panel" id="tab-savings">
+    <div class="grid-4" id="savingsKpis"></div>
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">🐖 All Savings Accounts</span>
+        <button class="btn btn-green btn-sm" onclick="openModal('modalSavingsDeposit')">+ Record Deposit</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Client</th><th>Account</th><th>Balance</th><th>Target</th><th>Progress</th><th>Monthly Goal</th><th>Last Deposit</th></tr></thead>
+        <tbody id="savingsRows"></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS (Customer Portal Access) -->
+  <div class="panel" id="tab-accounts">
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title">🔑 Customer Portal Accounts</span>
+        <button class="btn btn-green btn-sm" onclick="openModal('modalNewAccount')">+ Create Account</button>
+      </div>
+      <div class="alert-box success">
+        <div class="alert-icon">💡</div>
+        <div class="alert-body">
+          <div class="alert-title">How Customer Portal Works</div>
+          <div class="alert-text">Each client gets an account number (e.g. MK-0001). They log in on their phone with this number + a PIN they create. They can then track stock, record sales and view their loan & savings.</div>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Account Number</th><th>Client Name</th><th>Phone</th><th>Status</th><th>PIN Set</th><th>Actions</th></tr></thead>
+        <tbody id="accountRows"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- New Client -->
+<div class="modal-overlay" id="modalNewClient">
+  <div class="modal-sheet">
+    <div class="modal-title" id="clientModalTitle">👤 Register New Client</div>
+    <input type="hidden" id="editClientId">
+    <div class="field-row">
+      <div><label class="form-label">Full Name *</label><input class="field" id="cName" placeholder="e.g. Ama Mensah"></div>
+      <div><label class="form-label">Phone Number *</label><input class="field" id="cPhone" placeholder="e.g. 0244123456"></div>
+    </div>
+    <div class="field-row">
+      <div><label class="form-label">Date of Birth</label><input class="field" id="cDob" type="date"></div>
+      <div><label class="form-label">Gender</label>
+        <select class="field" id="cGender"><option value="">—</option><option>Female</option><option>Male</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div><label class="form-label">Ghana Card / ID</label><input class="field" id="cGhanaCard" placeholder="GHA-XXXXXXXXXX-X"></div>
+      <div><label class="form-label">Location</label><input class="field" id="cLocation" placeholder="e.g. Makola Market"></div>
+    </div>
+    <div class="field-row">
+      <div><label class="form-label">Business Name</label><input class="field" id="cBizName" placeholder="e.g. Ama's Provisions"></div>
+      <div><label class="form-label">Business Type</label>
+        <select class="field" id="cBizType"><option value="">— Select —</option><option>Food & Provisions</option><option>Clothing & Fabric</option><option>Electronics</option><option>Cosmetics & Beauty</option><option>Agriculture</option><option>Transport</option><option>Services</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div><label class="form-label">MoMo Number</label><input class="field" id="cMomo" placeholder="0244123456"></div>
+      <div><label class="form-label">MoMo Provider</label>
+        <select class="field" id="cMomoProvider"><option value="">—</option><option>MTN MoMo</option><option>Vodafone Cash</option><option>AirtelTigo Money</option></select>
+      </div>
+    </div>
+    <label class="form-label">Next of Kin Name</label>
+    <input class="field" id="cNokName" placeholder="Emergency contact name">
+    <label class="form-label">Next of Kin Phone</label>
+    <input class="field" id="cNokPhone" placeholder="Emergency contact number">
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-green btn-lg" style="flex:1" onclick="saveClient()">💾 Save Client</button>
+      <button class="btn btn-outline btn-lg" onclick="closeModal('modalNewClient')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Loan -->
+<div class="modal-overlay" id="modalNewLoan">
+  <div class="modal-sheet">
+    <div class="modal-title">🏦 Issue New Loan</div>
+    <label class="form-label">Select Client *</label>
+    <select class="field" id="loanClient"><option value="">— Choose client —</option></select>
+    <div class="field-row">
+      <div><label class="form-label">Loan Amount (₵) *</label><input class="field" id="loanAmount" type="number" placeholder="0.00" oninput="calcLoanPreview()"></div>
+      <div><label class="form-label">Interest Rate (%)</label><input class="field" id="loanRate" type="number" value="10" placeholder="10" oninput="calcLoanPreview()"></div>
+    </div>
+    <div class="field-row">
+      <div><label class="form-label">Duration (months)</label><input class="field" id="loanMonths" type="number" value="6" placeholder="6" oninput="calcLoanPreview()"></div>
+      <div><label class="form-label">Start Date</label><input class="field" id="loanDate" type="date"></div>
+    </div>
+    <div id="loanPreview" style="background:var(--green3);border-radius:12px;padding:14px;margin-bottom:14px;display:none;">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+        <div><div style="font-size:.65rem;font-weight:800;color:var(--muted)">TOTAL REPAYABLE</div><div style="font-size:1.1rem;font-weight:900;color:var(--green)" id="lpTotal">—</div></div>
+        <div><div style="font-size:.65rem;font-weight:800;color:var(--muted)">MONTHLY PAYMENT</div><div style="font-size:1.1rem;font-weight:900;color:var(--green)" id="lpInstall">—</div></div>
+        <div><div style="font-size:.65rem;font-weight:800;color:var(--muted)">INTEREST</div><div style="font-size:1.1rem;font-weight:900;color:var(--gold)" id="lpInterest">—</div></div>
+      </div>
+    </div>
+    <label class="form-label">Guarantor Name</label>
+    <input class="field" id="loanGuar" placeholder="Optional">
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-green btn-lg" style="flex:1" onclick="saveLoan()">✅ Issue Loan</button>
+      <button class="btn btn-outline btn-lg" onclick="closeModal('modalNewLoan')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Record Repayment -->
+<div class="modal-overlay" id="modalRepayment">
+  <div class="modal-sheet">
+    <div class="modal-title">💳 Record Repayment</div>
+    <input type="hidden" id="repayLoanId">
+    <div id="repayInfo" style="background:var(--green3);border-radius:12px;padding:14px;margin-bottom:14px;"></div>
+    <label class="form-label">Payment Amount (₵)</label>
+    <input class="field" id="repayAmount" type="number" placeholder="0.00" style="font-size:1.4rem;font-weight:800;text-align:center;">
+    <label class="form-label">Payment Date</label>
+    <input class="field" id="repayDate" type="date">
+    <label class="form-label">Note (optional)</label>
+    <input class="field" id="repayNote" placeholder="e.g. Cash payment">
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-green btn-lg" style="flex:1" onclick="saveRepayment()">✅ Record Payment</button>
+      <button class="btn btn-outline btn-lg" onclick="closeModal('modalRepayment')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Savings Deposit -->
+<div class="modal-overlay" id="modalSavingsDeposit">
+  <div class="modal-sheet">
+    <div class="modal-title">🐖 Record Savings Deposit</div>
+    <label class="form-label">Select Client</label>
+    <select class="field" id="savDepClient"><option value="">— Choose client —</option></select>
+    <label class="form-label">Deposit Amount (₵)</label>
+    <input class="field" id="savDepAmount" type="number" placeholder="0.00" style="font-size:1.4rem;font-weight:800;text-align:center;">
+    <label class="form-label">Date</label>
+    <input class="field" id="savDepDate" type="date">
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-green btn-lg" style="flex:1" onclick="saveSavingsDeposit()">✅ Record Deposit</button>
+      <button class="btn btn-outline btn-lg" onclick="closeModal('modalSavingsDeposit')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Portal Account -->
+<div class="modal-overlay" id="modalNewAccount">
+  <div class="modal-sheet">
+    <div class="modal-title">🔑 Create Customer Portal Account</div>
+    <label class="form-label">Select Client</label>
+    <select class="field" id="accClient"><option value="">— Choose client —</option></select>
+    <label class="form-label">Account Number</label>
+    <input class="field" id="accNumber" placeholder="e.g. MK-0002" id="accNumber">
+    <div class="alert-box warn">
+      <div class="alert-icon">💡</div>
+      <div class="alert-body">
+        <div class="alert-title">Give this account number to the client</div>
+        <div class="alert-text">They will use this to log in on their phone and create their own PIN. Their PIN is private — you cannot see it.</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn btn-green btn-lg" style="flex:1" onclick="saveAccount()">✅ Create Account</button>
+      <button class="btn btn-outline btn-lg" onclick="closeModal('modalNewAccount')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════
+// DEMO DATA
+// ═══════════════════════
+function today(o=0){const d=new Date();d.setDate(d.getDate()+o);return d.toISOString().split('T')[0];}
+function fmt(n){return '₵'+parseFloat(n||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');}
+function fmtD(d){return new Date(d).toLocaleDateString('en-GH',{day:'numeric',month:'short',year:'numeric'});}
+
+const defaultData = {
+  clients: [
+    {id:'c1',account:'MK-0001',name:'Ama Mensah',phone:'0244123456',ghanaCard:'GHA-123456789-0',dob:'1985-06-12',gender:'Female',location:'Makola Market, Accra',bizName:'Ama\'s Provisions',bizType:'Food & Provisions',momo:'0244123456',momoProvider:'MTN MoMo',nokName:'Kofi Mensah',nokPhone:'0201234567',joinDate:'2024-01-15',blacklisted:false},
+    {id:'c2',account:'MK-0002',name:'Kwame Asante',phone:'0201987654',ghanaCard:'GHA-987654321-1',dob:'1978-03-22',gender:'Male',location:'Kantamanto, Accra',bizName:'Kwame Fabrics',bizType:'Clothing & Fabric',momo:'0201987654',momoProvider:'Vodafone Cash',nokName:'Abena Asante',nokPhone:'0244987654',joinDate:'2024-02-10',blacklisted:false},
+    {id:'c3',account:'MK-0003',name:'Abena Boateng',phone:'0558765432',dob:'1990-09-05',gender:'Female',location:'Okaishie, Accra',bizName:'Abena Cosmetics',bizType:'Cosmetics & Beauty',momo:'0558765432',momoProvider:'AirtelTigo Money',nokName:'Yaw Boateng',nokPhone:'0558123456',joinDate:'2024-03-05',blacklisted:false},
+    {id:'c4',account:'MK-0004',name:'Yaw Darko',phone:'0244556677',dob:'1975-12-18',gender:'Male',location:'Tema Market',bizName:'Darko Electronics',bizType:'Electronics',joinDate:'2024-01-28',blacklisted:false},
+  ],
+  loans: [
+    {id:'L001',clientId:'c1',amount:2000,interestRate:10,totalRepayable:2200,repaid:1320,startDate:'2024-11-01',dueDate:'2025-05-01',installment:220,payments:[{date:'2024-11-01',amount:220},{date:'2024-12-02',amount:220},{date:'2025-01-03',amount:220},{date:'2025-02-03',amount:220},{date:'2025-03-01',amount:220},{date:'2025-04-01',amount:220}],guar:'Kofi Mensah',repaid_flag:false},
+    {id:'L002',clientId:'c2',amount:5000,interestRate:10,totalRepayable:5500,repaid:2200,startDate:'2024-10-01',dueDate:'2025-04-01',installment:550,payments:[{date:'2024-10-01',amount:550},{date:'2024-11-01',amount:550},{date:'2024-12-01',amount:550},{date:'2025-01-02',amount:550}],guar:'',repaid_flag:false},
+    {id:'L003',clientId:'c3',amount:1500,interestRate:12,totalRepayable:1680,repaid:1680,startDate:'2024-06-01',dueDate:'2024-12-01',installment:280,payments:[],guar:'',repaid_flag:true},
+    {id:'L004',clientId:'c4',amount:3000,interestRate:10,totalRepayable:3300,repaid:660,startDate:'2024-12-01',dueDate:'2025-06-01',installment:330,payments:[{date:'2024-12-01',amount:330},{date:'2025-01-01',amount:330}],guar:'',repaid_flag:false},
+  ],
+  savings: [
+    {clientId:'c1',balance:840,target:2000,targetName:'New Stock Fund',monthlyGoal:200,deposits:[{date:'2024-11-01',amount:200},{date:'2024-12-01',amount:200},{date:'2025-01-01',amount:200},{date:'2025-02-01',amount:140},{date:'2025-03-01',amount:100}]},
+    {clientId:'c2',balance:1200,target:3000,targetName:'Business Expansion',monthlyGoal:300,deposits:[{date:'2024-10-01',amount:300},{date:'2024-11-01',amount:300},{date:'2024-12-01',amount:300},{date:'2025-01-01',amount:300}]},
+    {clientId:'c3',balance:500,target:1000,targetName:'Emergency Fund',monthlyGoal:100,deposits:[{date:'2025-01-01',amount:200},{date:'2025-02-01',amount:200},{date:'2025-03-01',amount:100}]},
+    {clientId:'c4',balance:0,target:1500,targetName:'Equipment Fund',monthlyGoal:150,deposits:[]},
+  ],
+  accounts: [
+    {id:'A1',clientId:'c1',account:'MK-0001',active:true,createdDate:'2024-01-15'},
+    {id:'A2',clientId:'c2',account:'MK-0002',active:true,createdDate:'2024-02-10'},
+  ]
+};
+
+let DB = JSON.parse(localStorage.getItem('makola_admin')||'null') || JSON.parse(JSON.stringify(defaultData));
+function saveDB(){localStorage.setItem('makola_admin',JSON.stringify(DB));}
+function getClient(id){return DB.clients.find(c=>c.id===id);}
+function getLoan(id){return DB.loans.find(l=>l.id===id);}
+function getSavings(cid){return DB.savings.find(s=>s.clientId===cid);}
+function getDPD(loan){
+  if(loan.repaid_flag) return 0;
+  const due=new Date(loan.dueDate), now=new Date();
+  return due<now ? Math.round((now-due)/(1000*60*60*24)) : 0;
+}
+function creditScore(c){
+  const loans=DB.loans.filter(l=>l.clientId===c.id);
+  const sav=getSavings(c.id);
+  let score=40;
+  if(c.ghanaCard) score+=10;
+  if(c.momo) score+=5;
+  loans.forEach(l=>{score+=Math.round(l.repaid/l.totalRepayable*20);});
+  if(sav) score+=Math.min(Math.round(sav.balance/500*5),10);
+  score=Math.min(score,100);
+  const risk=score>=70?'Low':score>=50?'Medium':'High';
+  return {score,risk};
+}
+function getBgColor(name){const cols=['#1B5E3B','#1565C0','#6A1B9A','#E65100','#880E4F'];let h=0;for(let i=0;i<name.length;i++)h+=name.charCodeAt(i);return cols[h%cols.length];}
+
+// ═══════════════════════
+// RENDER
+// ═══════════════════════
+function renderAll(){renderKpiBar();renderDashboard();renderClients();renderLoans();renderSavingsTab();renderAccounts();}
+
+function renderKpiBar(){
+  const totalClients=DB.clients.filter(c=>!c.blacklisted).length;
+  const totalLoaned=DB.loans.reduce((a,l)=>a+l.amount,0);
+  const totalRepaid=DB.loans.reduce((a,l)=>a+l.repaid,0);
+  const outstanding=DB.loans.reduce((a,l)=>l.repaid_flag?a:a+(l.totalRepayable-l.repaid),0);
+  const totalSavings=DB.savings.reduce((a,s)=>a+s.balance,0);
+  const overdueLoans=DB.loans.filter(l=>!l.repaid_flag&&getDPD(l)>0).length;
+  document.getElementById('kpiBar').innerHTML=[
+    {v:totalClients,l:'Active Clients'},{v:fmt(totalLoaned),l:'Total Disbursed'},{v:fmt(totalRepaid),l:'Total Repaid'},
+    {v:fmt(outstanding),l:'Outstanding'},{v:fmt(totalSavings),l:'Total Savings'},{v:overdueLoans,l:'Overdue Loans'}
+  ].map(k=>`<div class="kpi-item"><div class="kpi-val">${k.v}</div><div class="kpi-lbl">${k.l}</div></div>`).join('');
+}
+
+function renderDashboard(){
+  const outstanding=DB.loans.reduce((a,l)=>l.repaid_flag?a:a+(l.totalRepayable-l.repaid),0);
+  const totalSavings=DB.savings.reduce((a,s)=>a+s.balance,0);
+  const overdueLoans=DB.loans.filter(l=>!l.repaid_flag&&getDPD(l)>0);
+  const activeLoans=DB.loans.filter(l=>!l.repaid_flag);
+  document.getElementById('dashKpis').innerHTML=[
+    {icon:'👥',val:DB.clients.length,lbl:'Total Clients',sub:DB.clients.filter(c=>c.blacklisted).length+' blacklisted',color:'green'},
+    {icon:'🏦',val:activeLoans.length,lbl:'Active Loans',sub:fmt(outstanding)+' outstanding',color:'gold'},
+    {icon:'🚨',val:overdueLoans.length,lbl:'Overdue Loans',sub:overdueLoans.length>0?'Needs attention':'All good',color:overdueLoans.length>0?'red':'green'},
+    {icon:'🐖',val:fmt(totalSavings),lbl:'Total Savings',sub:DB.savings.filter(s=>s.balance>0).length+' active savers',color:'blue'},
+  ].map(k=>`<div class="stat-card ${k.color}"><div class="stat-icon">${k.icon}</div><div class="stat-val">${k.val}</div><div class="stat-lbl">${k.lbl}</div><div class="stat-sub">${k.sub}</div></div>`).join('');
+
+  // At risk
+  const atRisk=DB.loans.filter(l=>!l.repaid_flag).sort((a,b)=>getDPD(b)-getDPD(a)).slice(0,5);
+  document.getElementById('atRiskLoans').innerHTML = atRisk.length===0?
+    '<div style="text-align:center;padding:20px;color:var(--muted);font-weight:700;">✅ All loans on track</div>':
+    atRisk.map(l=>{const c=getClient(l.clientId);const dpd=getDPD(l);const rem=l.totalRepayable-l.repaid;return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div><div style="font-weight:700;font-size:.85rem;">${c?.name||'Unknown'}</div><div style="font-size:.72rem;color:var(--muted);">${fmt(rem)} remaining</div></div>
+      <div style="text-align:right;"><span class="badge ${dpd>30?'badge-red':dpd>0?'badge-gold':'badge-green'}">${dpd>0?dpd+'d overdue':'On track'}</span></div>
+    </div>`}).join('');
+
+  // Top clients
+  const top=DB.clients.map(c=>({c,score:creditScore(c).score})).sort((a,b)=>b.score-a.score).slice(0,5);
+  document.getElementById('topClients').innerHTML=top.map(({c,score})=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+    <div style="display:flex;align-items:center;gap:10px;"><div class="client-avatar" style="background:${getBgColor(c.name)};width:32px;height:32px;font-size:.8rem;">${c.name.charAt(0)}</div><div><div style="font-weight:700;font-size:.85rem;">${c.name}</div><div style="font-size:.72rem;color:var(--muted);">${c.bizType||'—'}</div></div></div>
+    <div><span class="badge ${score>=70?'badge-green':score>=50?'badge-gold':'badge-red'}">⭐ ${score}</span></div>
+  </div>`).join('');
+
+  // Recent
+  const recentLoan=DB.loans.slice(-3).reverse();
+  document.getElementById('recentActivity').innerHTML=recentLoan.map(l=>{const c=getClient(l.clientId);return`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+    <div style="display:flex;align-items:center;gap:10px;"><div style="width:36px;height:36px;background:var(--green3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🏦</div>
+    <div><div style="font-weight:700;font-size:.85rem;">Loan issued to ${c?.name||'Unknown'}</div><div style="font-size:.72rem;color:var(--muted);">${fmtD(l.startDate)} · ${fmt(l.amount)}</div></div></div>
+    <span class="badge ${l.repaid_flag?'badge-green':getDPD(l)>0?'badge-red':'badge-gold'}">${l.repaid_flag?'✅ Repaid':getDPD(l)>0?getDPD(l)+'d DPD':'Active'}</span>
+  </div>`).join('');
+}
+
+let clientFilter='all';
+function renderClients(){
+  const q=(document.getElementById('clientSearch')?.value||'').toLowerCase();
+  let list=DB.clients;
+  if(clientFilter==='active') list=list.filter(c=>!c.blacklisted);
+  if(clientFilter==='blacklisted') list=list.filter(c=>c.blacklisted);
+  if(q) list=list.filter(c=>(c.name+c.phone+c.account+c.location).toLowerCase().includes(q));
+  document.getElementById('clientCount').textContent=list.length;
+  document.getElementById('clientRows').innerHTML=list.map(c=>{
+    const {score,risk}=creditScore(c);
+    const initials=c.name.split(' ').map(w=>w[0]).join('').substring(0,2);
+    return`<tr>
+      <td><div style="display:flex;align-items:center;gap:8px;"><div class="client-avatar" style="background:${getBgColor(c.name)}">${initials}</div><div><div style="font-weight:700">${c.name}</div><div style="font-size:.7rem;color:var(--muted)">${c.bizName||c.bizType||'—'}</div></div></div></td>
+      <td><span style="font-family:monospace;font-weight:700;color:var(--green)">${c.account||'—'}</span></td>
+      <td>${c.phone}</td>
+      <td>${c.bizType||'—'}</td>
+      <td>${c.location||'—'}</td>
+      <td><span class="badge ${score>=70?'badge-green':score>=50?'badge-gold':'badge-red'}">⭐ ${score}</span></td>
+      <td><span class="badge ${c.blacklisted?'badge-red':'badge-green'}">${c.blacklisted?'🚫 Blacklisted':'✅ Active'}</span></td>
+      <td><div style="display:flex;gap:4px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="editClient('${c.id}')">✏️ Edit</button>
+        <button class="btn btn-outline btn-sm ${c.blacklisted?'':''}' style="${c.blacklisted?'color:var(--green)':'color:var(--red)'}" onclick="toggleBlacklist('${c.id}')">${c.blacklisted?'✅ Activate':'🚫 Block'}</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function setClientFilter(el){clientFilter=el.dataset.f;document.querySelectorAll('#tab-clients .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderClients();}
+
+let loanFilter='all';
+function renderLoans(){
+  const loanKpis=document.getElementById('loanKpis');
+  const activeL=DB.loans.filter(l=>!l.repaid_flag);
+  const totalOut=activeL.reduce((a,l)=>a+(l.totalRepayable-l.repaid),0);
+  const overdueL=activeL.filter(l=>getDPD(l)>0);
+  loanKpis.innerHTML=[
+    {icon:'🏦',val:activeL.length,lbl:'Active Loans',color:'green'},
+    {icon:'💰',val:fmt(totalOut),lbl:'Outstanding',color:'gold'},
+    {icon:'🚨',val:overdueL.length,lbl:'Overdue',color:overdueL.length>0?'red':'green'},
+    {icon:'✅',val:DB.loans.filter(l=>l.repaid_flag).length,lbl:'Fully Repaid',color:'blue'},
+  ].map(k=>`<div class="stat-card ${k.color}"><div class="stat-icon">${k.icon}</div><div class="stat-val">${k.val}</div><div class="stat-lbl">${k.lbl}</div></div>`).join('');
+
+  let loans=DB.loans;
+  if(loanFilter==='active') loans=loans.filter(l=>!l.repaid_flag);
+  if(loanFilter==='overdue') loans=loans.filter(l=>!l.repaid_flag&&getDPD(l)>0);
+  if(loanFilter==='repaid') loans=loans.filter(l=>l.repaid_flag);
+  document.getElementById('loanRows').innerHTML=loans.map(l=>{
+    const c=getClient(l.clientId);
+    const rem=l.totalRepayable-l.repaid;
+    const pct=Math.round(l.repaid/l.totalRepayable*100);
+    const dpd=getDPD(l);
+    return`<tr>
+      <td><div style="font-weight:700">${c?.name||'Unknown'}</div><div style="font-size:.7rem;color:var(--muted)">${c?.phone||'—'}</div></td>
+      <td><span style="font-family:monospace;font-size:.75rem;color:var(--green)">${l.id}</span></td>
+      <td style="font-weight:700">${fmt(l.amount)}</td>
+      <td>${fmt(l.totalRepayable)} <span style="font-size:.7rem;color:var(--muted)">(${l.interestRate}%)</span></td>
+      <td style="color:var(--green);font-weight:700">${fmt(l.repaid)}</td>
+      <td style="color:var(--red);font-weight:700">${fmt(rem)}</td>
+      <td><div class="progress-bar-bg" style="width:80px"><div class="progress-bar-fill" style="width:${pct}%"></div></div><div style="font-size:.65rem;text-align:center;font-weight:700">${pct}%</div></td>
+      <td><span class="badge ${dpd>30?'badge-red':dpd>0?'badge-gold':'badge-green'}">${dpd>0?dpd+'d':l.repaid_flag?'Repaid':'—'}</span></td>
+      <td>${fmtD(l.dueDate)}</td>
+      <td><span class="badge ${l.repaid_flag?'badge-green':dpd>0?'badge-red':'badge-gold'}">${l.repaid_flag?'✅ Repaid':dpd>0?'🔴 Overdue':'🟢 Active'}</span></td>
+      <td><div style="display:flex;gap:4px;">
+        ${!l.repaid_flag?`<button class="btn btn-green btn-sm" onclick="openRepayment('${l.id}')">+ Pay</button>`:''}
+        <button class="btn btn-outline btn-sm" onclick="viewLoanDetail('${l.id}')">👁️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function setLoanFilter(el){loanFilter=el.dataset.f;document.querySelectorAll('#tab-loans .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderLoans();}
+
+function renderSavingsTab(){
+  const total=DB.savings.reduce((a,s)=>a+s.balance,0);
+  const active=DB.savings.filter(s=>s.balance>0).length;
+  document.getElementById('savingsKpis').innerHTML=[
+    {icon:'🐖',val:fmt(total),lbl:'Total Savings',color:'green'},
+    {icon:'👥',val:active,lbl:'Active Savers',color:'gold'},
+    {icon:'🎯',val:DB.savings.filter(s=>s.balance>=s.target).length,lbl:'Goals Reached',color:'blue'},
+    {icon:'📈',val:fmt(total/Math.max(DB.savings.length,1)),lbl:'Avg Balance',color:'green'},
+  ].map(k=>`<div class="stat-card ${k.color}"><div class="stat-icon">${k.icon}</div><div class="stat-val">${k.val}</div><div class="stat-lbl">${k.lbl}</div></div>`).join('');
+
+  document.getElementById('savingsRows').innerHTML=DB.savings.map(s=>{
+    const c=getClient(s.clientId);
+    const pct=Math.min(Math.round(s.balance/s.target*100),100);
+    const lastDep=s.deposits.slice(-1)[0];
+    return`<tr>
+      <td><div style="font-weight:700">${c?.name||'Unknown'}</div><div style="font-size:.7rem;color:var(--muted)">${s.targetName}</div></td>
+      <td><span style="font-family:monospace;font-size:.75rem;color:var(--green)">${c?.account||'—'}</span></td>
+      <td style="font-weight:800;color:var(--green)">${fmt(s.balance)}</td>
+      <td>${fmt(s.target)}</td>
+      <td><div class="progress-bar-bg" style="width:80px"><div class="progress-bar-fill" style="width:${pct}%"></div></div><div style="font-size:.65rem;text-align:center;font-weight:700">${pct}%</div></td>
+      <td>${fmt(s.monthlyGoal)}/mo</td>
+      <td>${lastDep?fmtD(lastDep.date):'No deposits yet'}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAccounts(){
+  populateClientSelects();
+  document.getElementById('accountRows').innerHTML=DB.accounts.map(a=>{
+    const c=getClient(a.clientId);
+    const hasPIN=!!localStorage.getItem('pin_'+a.account);
+    return`<tr>
+      <td><span style="font-family:monospace;font-size:1rem;font-weight:900;color:var(--green)">${a.account}</span></td>
+      <td style="font-weight:700">${c?.name||'—'}</td>
+      <td>${c?.phone||'—'}</td>
+      <td><span class="badge ${a.active?'badge-green':'badge-red'}">${a.active?'✅ Active':'❌ Inactive'}</span></td>
+      <td><span class="badge ${hasPIN?'badge-green':'badge-gray'}">${hasPIN?'🔐 PIN Set':'⏳ Not yet'}</span></td>
+      <td><div style="display:flex;gap:4px;">
+        <button class="btn btn-outline btn-sm" onclick="toggleAccount('${a.id}')">${a.active?'❌ Deactivate':'✅ Activate'}</button>
+        ${hasPIN?`<button class="btn btn-outline btn-sm" style="color:var(--red)" onclick="resetPIN('${a.account}')">🔑 Reset PIN</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function populateClientSelects(){
+  const opts='<option value="">— Choose client —</option>'+DB.clients.map(c=>`<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');
+  ['loanClient','savDepClient','accClient'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=opts;});
+}
+
+// ═══════════════════════
+// ACTIONS
+// ═══════════════════════
+function saveClient(){
+  const name=document.getElementById('cName').value.trim();
+  const phone=document.getElementById('cPhone').value.trim();
+  if(!name||!phone){showToast('⚠️ Name and phone are required','error');return;}
+  const editId=document.getElementById('editClientId').value;
+  const obj={id:editId||'C'+Date.now(),account:editId?DB.clients.find(c=>c.id===editId)?.account:'',name,phone,ghanaCard:document.getElementById('cGhanaCard').value.trim(),dob:document.getElementById('cDob').value,gender:document.getElementById('cGender').value,location:document.getElementById('cLocation').value.trim(),bizName:document.getElementById('cBizName').value.trim(),bizType:document.getElementById('cBizType').value,momo:document.getElementById('cMomo').value.trim(),momoProvider:document.getElementById('cMomoProvider').value,nokName:document.getElementById('cNokName').value.trim(),nokPhone:document.getElementById('cNokPhone').value.trim(),joinDate:today(),blacklisted:false};
+  if(editId){const i=DB.clients.findIndex(c=>c.id===editId);if(i>=0)DB.clients[i]={...DB.clients[i],...obj};}
+  else{DB.clients.push(obj);if(!DB.savings.find(s=>s.clientId===obj.id))DB.savings.push({clientId:obj.id,balance:0,target:1000,targetName:'Savings Goal',monthlyGoal:100,deposits:[]});}
+  saveDB();closeModal('modalNewClient');renderAll();showToast(editId?'✅ Client updated':'✅ Client registered');
+}
+function editClient(id){
+  const c=DB.clients.find(x=>x.id===id);if(!c)return;
+  document.getElementById('clientModalTitle').textContent='✏️ Edit Client';
+  document.getElementById('editClientId').value=id;
+  document.getElementById('cName').value=c.name||'';
+  document.getElementById('cPhone').value=c.phone||'';
+  document.getElementById('cGhanaCard').value=c.ghanaCard||'';
+  document.getElementById('cDob').value=c.dob||'';
+  document.getElementById('cGender').value=c.gender||'';
+  document.getElementById('cLocation').value=c.location||'';
+  document.getElementById('cBizName').value=c.bizName||'';
+  document.getElementById('cBizType').value=c.bizType||'';
+  document.getElementById('cMomo').value=c.momo||'';
+  document.getElementById('cMomoProvider').value=c.momoProvider||'';
+  document.getElementById('cNokName').value=c.nokName||'';
+  document.getElementById('cNokPhone').value=c.nokPhone||'';
+  openModal('modalNewClient');
+}
+function toggleBlacklist(id){const c=DB.clients.find(x=>x.id===id);if(!c)return;if(!confirm((c.blacklisted?'Activate':'Blacklist')+' '+c.name+'?'))return;c.blacklisted=!c.blacklisted;saveDB();renderClients();showToast(c.blacklisted?'🚫 Client blacklisted':'✅ Client activated');}
+
+function calcLoanPreview(){
+  const amt=parseFloat(document.getElementById('loanAmount').value)||0;
+  const rate=parseFloat(document.getElementById('loanRate').value)||10;
+  const months=parseInt(document.getElementById('loanMonths').value)||6;
+  if(!amt){document.getElementById('loanPreview').style.display='none';return;}
+  const total=amt*(1+rate/100);
+  const install=total/months;
+  document.getElementById('loanPreview').style.display='block';
+  document.getElementById('lpTotal').textContent=fmt(total);
+  document.getElementById('lpInstall').textContent=fmt(install)+'/mo';
+  document.getElementById('lpInterest').textContent=fmt(total-amt);
+}
+function saveLoan(){
+  const clientId=document.getElementById('loanClient').value;
+  const amt=parseFloat(document.getElementById('loanAmount').value)||0;
+  const rate=parseFloat(document.getElementById('loanRate').value)||10;
+  const months=parseInt(document.getElementById('loanMonths').value)||6;
+  const startDate=document.getElementById('loanDate').value||today();
+  const guar=document.getElementById('loanGuar').value.trim();
+  if(!clientId||!amt){showToast('⚠️ Select a client and enter amount','error');return;}
+  const total=amt*(1+rate/100);
+  const dueDate=new Date(startDate);dueDate.setMonth(dueDate.getMonth()+months);
+  DB.loans.push({id:'L'+Date.now(),clientId,amount:amt,interestRate:rate,totalRepayable:total,repaid:0,startDate,dueDate:dueDate.toISOString().split('T')[0],installment:total/months,payments:[],guar,repaid_flag:false});
+  saveDB();closeModal('modalNewLoan');renderAll();showToast('✅ Loan issued');
+}
+function openRepayment(id){
+  const l=getLoan(id);if(!l)return;
+  const c=getClient(l.clientId);
+  const rem=l.totalRepayable-l.repaid;
+  document.getElementById('repayLoanId').value=id;
+  document.getElementById('repayDate').value=today();
+  document.getElementById('repayAmount').value=l.installment.toFixed(2);
+  document.getElementById('repayNote').value='';
+  document.getElementById('repayInfo').innerHTML=`<div style="display:flex;justify-content:space-between;"><div><div style="font-weight:800">${c?.name}</div><div style="font-size:.8rem;color:var(--muted)">Loan ${l.id}</div></div><div style="text-align:right"><div style="font-size:.75rem;color:var(--muted)">Remaining</div><div style="font-weight:900;color:var(--red)">${fmt(rem)}</div></div></div>`;
+  openModal('modalRepayment');
+}
+function saveRepayment(){
+  const id=document.getElementById('repayLoanId').value;
+  const amt=parseFloat(document.getElementById('repayAmount').value)||0;
+  const date=document.getElementById('repayDate').value||today();
+  const note=document.getElementById('repayNote').value;
+  if(!amt){showToast('⚠️ Enter payment amount','error');return;}
+  const l=getLoan(id);if(!l)return;
+  l.repaid+=amt;
+  l.payments.push({date,amount:amt,note});
+  if(l.repaid>=l.totalRepayable){l.repaid_flag=true;l.repaid=l.totalRepayable;}
+  saveDB();closeModal('modalRepayment');renderAll();showToast(`✅ Payment of ${fmt(amt)} recorded`+(l.repaid_flag?' — LOAN FULLY REPAID! 🎉':''));
+}
+function saveSavingsDeposit(){
+  const cid=document.getElementById('savDepClient').value;
+  const amt=parseFloat(document.getElementById('savDepAmount').value)||0;
+  const date=document.getElementById('savDepDate').value||today();
+  if(!cid||!amt){showToast('⚠️ Select a client and enter amount','error');return;}
+  let sav=getSavings(cid);
+  if(!sav){DB.savings.push({clientId:cid,balance:0,target:1000,targetName:'Savings',monthlyGoal:100,deposits:[]});sav=getSavings(cid);}
+  sav.balance+=amt;sav.deposits.push({date,amount:amt});
+  saveDB();closeModal('modalSavingsDeposit');renderAll();showToast(`✅ Deposit of ${fmt(amt)} recorded`);
+}
+function saveAccount(){
+  const clientId=document.getElementById('accClient').value;
+  const account=document.getElementById('accNumber').value.trim().toUpperCase();
+  if(!clientId||!account){showToast('⚠️ Select a client and enter account number','error');return;}
+  if(DB.accounts.find(a=>a.account===account)){showToast('❌ Account number already exists','error');return;}
+  DB.accounts.push({id:'A'+Date.now(),clientId,account,active:true,createdDate:today()});
+  const c=DB.clients.find(x=>x.id===clientId);
+  if(c)c.account=account;
+  // Sync customer data to localStorage
+  const existing=JSON.parse(localStorage.getItem('makola_'+account)||'null');
+  if(!existing&&c){
+    const cd={account,name:c.name,phone:c.phone,location:c.location,bizType:c.bizType,joinDate:c.joinDate,products:[],sales:[],loan:null,savings:{balance:0,target:1000,targetName:'Savings Goal',monthlyGoal:100,deposits:[]}};
+    localStorage.setItem('makola_'+account,JSON.stringify(cd));
+  }
+  saveDB();closeModal('modalNewAccount');renderAll();showToast(`✅ Account ${account} created for ${c?.name}`);
+}
+function toggleAccount(id){const a=DB.accounts.find(x=>x.id===id);if(!a)return;a.active=!a.active;saveDB();renderAccounts();}
+function resetPIN(account){if(!confirm('Reset PIN for '+account+'? The client will need to create a new PIN.'))return;localStorage.removeItem('pin_'+account);renderAccounts();showToast('🔑 PIN reset for '+account);}
+function viewLoanDetail(id){const l=getLoan(id);const c=getClient(l.clientId);alert(`Loan ${l.id}\nClient: ${c?.name}\nAmount: ${fmt(l.amount)}\nTotal: ${fmt(l.totalRepayable)}\nRepaid: ${fmt(l.repaid)}\nRemaining: ${fmt(l.totalRepayable-l.repaid)}\nPayments: ${l.payments.length}\nDue: ${fmtD(l.dueDate)}\nDPD: ${getDPD(l)||'—'}`);}
+
+function exportCSV(){
+  let csv='Account,Name,Phone,Location,Business,Credit Score,Active Loans,Outstanding,Savings\n';
+  DB.clients.forEach(c=>{const{score}=creditScore(c);const loans=DB.loans.filter(l=>l.clientId===c.id&&!l.repaid_flag);const out=loans.reduce((a,l)=>a+(l.totalRepayable-l.repaid),0);const sav=getSavings(c.id);csv+=`"${c.account||'—'}","${c.name}","${c.phone}","${c.location||''}","${c.bizName||c.bizType||''}",${score},${loans.length},${out},${sav?.balance||0}\n`;});
+  const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='makola_export_'+today()+'.csv';a.click();showToast('📤 Exported');
+}
+function printLoans(){const w=window.open('','_blank');w.document.write(`<html><body><h2>Loan Portfolio — Makola PRO</h2><p>${new Date().toLocaleString()}</p><table border="1" style="border-collapse:collapse;font-size:12px;width:100%;"><tr><th>ID</th><th>Client</th><th>Amount</th><th>Repaid</th><th>Remaining</th><th>DPD</th><th>Status</th></tr>${DB.loans.map(l=>{const c=getClient(l.clientId);const dpd=getDPD(l);return`<tr><td>${l.id}</td><td>${c?.name}</td><td>${fmt(l.amount)}</td><td>${fmt(l.repaid)}</td><td>${fmt(l.totalRepayable-l.repaid)}</td><td>${dpd||'—'}</td><td>${l.repaid_flag?'Repaid':dpd>0?dpd+'d DPD':'Active'}</td></tr>`;}).join('')}</table></body></html>`);w.document.close();w.print();}
+
+// ═══════════════════════
+// NAV + MODAL + TOAST
+// ═══════════════════════
+function showTab(name,el){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  el.classList.add('active');
+}
+function openModal(id){
+  if(id==='modalNewClient'){document.getElementById('editClientId').value='';document.getElementById('clientModalTitle').textContent='👤 Register New Client';['cName','cPhone','cGhanaCard','cDob','cLocation','cBizName','cMomo','cNokName','cNokPhone'].forEach(f=>{const el=document.getElementById(f);if(el)el.value='';});document.getElementById('cGender').value='';document.getElementById('cBizType').value='';document.getElementById('cMomoProvider').value='';}
+  if(id==='modalNewLoan'){populateClientSelects();document.getElementById('loanDate').value=today();document.getElementById('loanAmount').value='';document.getElementById('loanGuar').value='';document.getElementById('loanPreview').style.display='none';}
+  if(id==='modalSavingsDeposit'){populateClientSelects();document.getElementById('savDepDate').value=today();document.getElementById('savDepAmount').value='';}
+  if(id==='modalNewAccount'){populateClientSelects();document.getElementById('accNumber').value='MK-'+(String(DB.accounts.length+1).padStart(4,'0'));}
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});});
+
+let toastTimer;
+function showToast(msg,type=''){const t=document.getElementById('toast');t.textContent=msg;t.className='show'+(type?' '+type:'');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.className='',2800);}
+
+// ── INIT ──
+const d=document.getElementById('loanDate');if(d)d.value=today();
+renderAll();
+
+// Responsive grid
+const mq=window.matchMedia('(max-width:768px)');
+function fixGrid(e){const g=document.querySelector('.dash-grid');if(g)g.style.gridTemplateColumns=e.matches?'1fr':'1fr 1fr';}
+mq.addEventListener('change',fixGrid);fixGrid(mq);
+</script>
+</body>
+</html>

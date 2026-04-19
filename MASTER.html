@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Makola PRO">
+<meta name="theme-color" content="#1B4332">
+<link rel="manifest" id="pwaManifest">
+<link rel="apple-touch-icon" id="appleIcon">
+<title>Makola Trade PRO — MSME Finance Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1B4332; --primary-l: #2D6A4F; --primary-ll: #D8F3DC;
+  --gold: #B7791F; --gold-l: #D4A017; --gold-bg: #FFFBEB;
+  --accent: #9B2C2C; --accent-l: #C53030;
+  --bg: #F7F3EE; --surface: #FFFFFF;
+  --text: #1C1917; --muted: #78716C; --border: #E7E0D8;
+  --danger: #DC2626; --warning: #D97706; --success: #059669; --info: #0284C7;
+  --radius: 14px; --radius-lg: 20px; --shadow: 0 2px 16px rgba(0,0,0,.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+h1,h2,h3 { font-family: 'DM Serif Display', serif; }
+a { color: inherit; text-decoration: none; }
+#app { display: flex; flex-direction: column; min-height: 100vh; }
+.header { background: var(--primary); color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,.2); }
+.header-logo { font-family:'DM Serif Display',serif; font-size:1.4rem; display:flex; align-items:center; gap:8px; }
+.header-logo span { background: var(--gold-l); color: var(--primary); border-radius: 8px; padding: 2px 8px; font-size:.75rem; font-family:'Outfit',sans-serif; font-weight:700; letter-spacing:.05em; }
+.header-kpis { display:flex; gap:16px; margin-left:auto; flex-wrap:wrap; }
+.hkpi { text-align:center; }
+.hkpi-val { font-weight:800; font-size:1.05rem; }
+.hkpi-lbl { font-size:.65rem; opacity:.7; text-transform:uppercase; letter-spacing:.06em; }
+.nav-bar { background: var(--surface); border-bottom: 1px solid var(--border); display:flex; overflow-x:auto; gap:2px; padding:0 16px; position: sticky; top: 57px; z-index: 99; }
+.nav-tab { padding: 13px 18px; font-weight:600; font-size:.8rem; cursor:pointer; border-bottom:3px solid transparent; white-space:nowrap; color:var(--muted); transition:.2s; }
+.nav-tab:hover { color:var(--primary); }
+.nav-tab.active { color:var(--primary); border-bottom-color:var(--primary); }
+.content { padding: 20px; max-width: 1300px; margin: 0 auto; width: 100%; }
+.tab-panel { display:none; } .tab-panel.active { display:block; }
+.card { background:var(--surface); border-radius:var(--radius-lg); padding:20px; box-shadow:var(--shadow); margin-bottom:16px; }
+.card-title { font-family:'DM Serif Display',serif; font-size:1.1rem; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+.card-title small { font-family:'Outfit',sans-serif; font-size:.75rem; font-weight:500; color:var(--muted); }
+.grid-2 { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px; }
+.grid-3 { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:14px; }
+.grid-4 { display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; }
+.flex-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.kpi { background:var(--surface); border-radius:var(--radius-lg); padding:18px 20px; box-shadow:var(--shadow); border-left:4px solid transparent; }
+.kpi.green { border-left-color:var(--success); } .kpi.gold { border-left-color:var(--gold-l); }
+.kpi.red { border-left-color:var(--danger); } .kpi.blue { border-left-color:var(--info); }
+.kpi-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:4px; }
+.kpi-value { font-size:1.9rem; font-weight:800; line-height:1.1; font-family:'DM Serif Display',serif; }
+.kpi-sub { font-size:.75rem; color:var(--muted); margin-top:4px; }
+.btn { display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:40px; font-weight:700; cursor:pointer; font-size:.8rem; border:none; transition:.18s; font-family:'Outfit',sans-serif; }
+.btn-primary { background:var(--primary); color:#fff; } .btn-primary:hover { background:var(--primary-l); }
+.btn-gold { background:var(--gold-l); color:var(--primary); } .btn-gold:hover { background:var(--gold); color:#fff; }
+.btn-outline { background:#fff; border:1.5px solid var(--border); color:var(--text); } .btn-outline:hover { border-color:var(--primary); color:var(--primary); }
+.btn-danger { background:var(--danger); color:#fff; } .btn-success { background:var(--success); color:#fff; }
+.btn-info { background:var(--info); color:#fff; } .btn-print { background:#374151; color:#fff; }
+.btn-full { width:100%; justify-content:center; }
+.btn-sm { padding:6px 12px; font-size:.75rem; } .btn-xs { padding:4px 9px; font-size:.7rem; }
+.badge { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; border-radius:40px; font-weight:700; font-size:.7rem; }
+.badge-low { background:#D1FAE5; color:#065F46; } .badge-medium { background:#FEF3C7; color:#92400E; }
+.badge-high { background:#FEE2E2; color:#991B1B; } .badge-verified { background:#D1FAE5; color:#065F46; }
+.badge-unverified { background:#FEE2E2; color:#991B1B; } .badge-active { background:#DBEAFE; color:#1E40AF; }
+.badge-paid { background:#D1FAE5; color:#065F46; } .badge-overdue { background:#FEE2E2; color:#991B1B; }
+.badge-black { background:#111; color:#fff; } .badge-watch { background:#FEF3C7; color:#92400E; }
+.form-group { margin-bottom:14px; }
+.form-label { font-size:.78rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; display:block; }
+.form-input { width:100%; border:1.5px solid var(--border); border-radius:10px; padding:10px 14px; font-size:.9rem; font-family:'Outfit',sans-serif; outline:none; transition:.2s; background:#fff; }
+.form-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(27,67,50,.1); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.form-row.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+.form-section { margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+.form-section-title { font-size:.8rem; font-weight:800; text-transform:uppercase; letter-spacing:.1em; color:var(--primary); margin-bottom:12px; }
+.form-hint { font-size:.72rem; color:var(--muted); margin-top:3px; }
+.table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; font-size:.82rem; }
+th { background:#F9F7F4; font-weight:700; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); padding:10px 14px; text-align:left; }
+td { padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:middle; }
+tr:last-child td { border-bottom:none; } tr:hover td { background:#FAFAF8; }
+.par-bar-wrap { background:#F3F0EB; border-radius:8px; height:10px; overflow:hidden; margin-top:6px; }
+.par-bar { height:100%; border-radius:8px; transition:.5s; }
+.par-0 { background:var(--success); } .par-30 { background:var(--warning); }
+.par-60 { background:var(--danger); } .par-90 { background:#7F1D1D; }
+.score-ring-wrap { display:flex; align-items:center; gap:20px; margin-bottom:14px; }
+.score-ring { width:100px; height:100px; position:relative; }
+.score-ring svg { transform:rotate(-90deg); }
+.score-ring-num { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+.score-ring-num .num { font-size:1.5rem; font-weight:800; line-height:1; font-family:'DM Serif Display',serif; }
+.score-ring-num .lbl { font-size:.6rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+.score-factor { display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:.8rem; }
+.score-factor-bar-wrap { flex:1; background:#F0ECE7; border-radius:6px; height:6px; overflow:hidden; }
+.score-factor-bar { height:100%; border-radius:6px; background:var(--primary); }
+.score-factor-val { font-weight:700; width:60px; text-align:right; font-size:.75rem; }
+.person-card { background:var(--surface); border-radius:var(--radius-lg); padding:14px 16px; margin-bottom:10px; box-shadow:var(--shadow); display:flex; align-items:center; gap:14px; cursor:pointer; transition:.2s; border:1.5px solid transparent; }
+.person-card:hover { border-color:var(--primary); } .person-card.blacklisted { border-color:var(--danger); background:#FFF5F5; }
+.person-avatar { width:44px; height:44px; border-radius:50%; background:var(--primary-ll); display:flex; align-items:center; justify-content:center; font-size:1.1rem; font-weight:700; color:var(--primary); flex-shrink:0; font-family:'DM Serif Display',serif; }
+.person-info { flex:1; min-width:0; } .person-name { font-weight:700; font-size:.95rem; } .person-sub { font-size:.75rem; color:var(--muted); }
+.alert-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:10px; margin-bottom:8px; font-size:.82rem; }
+.alert-danger { background:#FEF2F2; border-left:3px solid var(--danger); } .alert-warning { background:#FFFBEB; border-left:3px solid var(--warning); }
+.alert-info { background:#EFF6FF; border-left:3px solid var(--info); } .alert-success { background:#ECFDF5; border-left:3px solid var(--success); }
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; display:none; align-items:flex-start; justify-content:center; overflow-y:auto; padding:20px; }
+.modal-overlay.open { display:flex; }
+.modal { background:#fff; border-radius:var(--radius-lg); width:100%; max-width:680px; box-shadow:var(--shadow-lg); margin:auto; }
+.modal-header { padding:20px 24px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.modal-header h2 { font-family:'DM Serif Display',serif; font-size:1.2rem; }
+.modal-close { background:none; border:none; font-size:1.4rem; cursor:pointer; color:var(--muted); padding:4px; border-radius:6px; }
+.modal-close:hover { background:#F3F0EB; color:var(--text); }
+.modal-body { padding:20px 24px; max-height:75vh; overflow-y:auto; }
+.modal-footer { padding:16px 24px; border-top:1px solid var(--border); display:flex; gap:10px; justify-content:flex-end; }
+.amort-table td { font-size:.78rem; } .amort-paid { background:#ECFDF5 !important; } .amort-overdue { background:#FEF2F2 !important; }
+.ptab-bar { display:flex; gap:4px; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:0; }
+.ptab { padding:8px 14px; font-size:.8rem; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; color:var(--muted); margin-bottom:-1px; }
+.ptab.active { color:var(--primary); border-bottom-color:var(--primary); }
+.ptab-content { display:none; } .ptab-content.active { display:block; }
+.susu-card { background:var(--gold-bg); border:1px solid #FDE68A; border-radius:var(--radius); padding:14px; margin-bottom:10px; }
+.inst-paid { color:var(--success); } .inst-overdue { color:var(--danger); font-weight:700; } .inst-due { color:var(--warning); }
+@media print { .no-print { display:none !important; } body { background:#fff; } .card,.kpi { box-shadow:none; border:1px solid #ddd; } }
+@media (max-width:600px) {
+  .form-row { grid-template-columns:1fr; } .form-row.cols-3 { grid-template-columns:1fr 1fr; }
+  .header-kpis { display:none; } .content { padding:12px; }
+  .score-ring-wrap { flex-direction:column; align-items:flex-start; }
+}
+.divider { border:none; border-top:1px solid var(--border); margin:16px 0; }
+.text-center { text-align:center; } .text-muted { color:var(--muted); }
+.text-success { color:var(--success); } .text-danger { color:var(--danger); } .text-warning { color:var(--warning); }
+.font-bold { font-weight:700; } .font-800 { font-weight:800; } .mt-8 { margin-top:8px; } .mt-12 { margin-top:12px; }
+.empty-state { text-align:center; padding:40px; color:var(--muted); } .empty-state .icon { font-size:2.5rem; margin-bottom:10px; }
+.pill-group { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.pill { padding:5px 12px; border-radius:40px; font-size:.75rem; font-weight:600; cursor:pointer; border:1.5px solid var(--border); color:var(--muted); }
+.pill.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+.search-input { width:100%; border:1.5px solid var(--border); border-radius:40px; padding:10px 18px; font-family:'Outfit',sans-serif; outline:none; font-size:.88rem; background:#fff; margin-bottom:14px; }
+.search-input:focus { border-color:var(--primary); }
+.info-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.info-item label { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); display:block; }
+.info-item span { font-size:.88rem; font-weight:500; }
+.tag { display:inline-block; background:var(--primary-ll); color:var(--primary); border-radius:6px; padding:2px 8px; font-size:.72rem; font-weight:700; margin:2px; }
+.progress-bar { background:#F0ECE7; border-radius:8px; height:8px; overflow:hidden; }
+.progress-fill { height:100%; border-radius:8px; background:var(--primary); transition:.5s; }
+.stat-mini { background:var(--bg); border-radius:12px; padding:12px 14px; }
+</style>
+</head>
+<body>
+<div id="app">
+<div class="header no-print">
+  <div class="header-logo">📦 Makola Trade PRO <span>v2.0</span></div>
+  <div class="header-kpis" id="headerKpis"></div>
+</div>
+<div class="nav-bar no-print">
+  <div class="nav-tab active" data-tab="dashboard">🏠 Dashboard</div>
+  <div class="nav-tab" data-tab="clients">👥 Clients</div>
+  <div class="nav-tab" data-tab="loans">💳 Loans</div>
+  <div class="nav-tab" data-tab="savings">🏦 Savings & Susu</div>
+  <div class="nav-tab" data-tab="stock">📦 Stock</div>
+  <div class="nav-tab" data-tab="reports">📊 Reports</div>
+</div>
+<div class="content">
+<div id="tab-dashboard" class="tab-panel active">
+  <div style="margin-bottom:16px;">
+    <h2 style="font-size:1.5rem;">Good morning 🌅</h2>
+    <p class="text-muted" style="font-size:.85rem;">Here's your portfolio health snapshot for <span id="todayDate"></span></p>
+  </div>
+  <div class="grid-4" id="dashKpis" style="margin-bottom:16px;"></div>
+  <div class="grid-2">
+    <div>
+      <div class="card" id="parCard">
+        <div class="card-title">📊 Portfolio at Risk (PAR) <small>Microfinance KPI</small></div>
+        <div id="parMetrics"></div>
+        <div class="mt-12" style="font-size:.75rem; color:var(--muted);">PAR = Outstanding balance of loans where first missed payment is &gt; threshold days ago. Industry benchmark: PAR30 &lt; 5%</div>
+      </div>
+      <div class="card" id="riskDistCard">
+        <div class="card-title">🎯 Client Risk Distribution</div>
+        <div id="riskDist"></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">⚠️ Alerts & Actions <small id="alertCount"></small></div>
+        <div id="dashAlerts"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏆 Top Clients by Revenue</div>
+        <div id="topClients"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="tab-clients" class="tab-panel">
+  <div class="card-title" style="margin-bottom:14px;"><h2>👥 Client Registry</h2><button class="btn btn-primary" onclick="openModal('modalClient')">+ Add Client</button></div>
+  <input type="text" class="search-input" id="searchClients" placeholder="🔍 Search by name, phone, Ghana Card, location…" oninput="renderClients()">
+  <div class="pill-group">
+    <div class="pill active" data-filter="all" onclick="setFilter(this,'clientFilter')">All</div>
+    <div class="pill" data-filter="low" onclick="setFilter(this,'clientFilter')">🟢 Low Risk</div>
+    <div class="pill" data-filter="medium" onclick="setFilter(this,'clientFilter')">🟡 Medium</div>
+    <div class="pill" data-filter="high" onclick="setFilter(this,'clientFilter')">🔴 High Risk</div>
+    <div class="pill" data-filter="verified" onclick="setFilter(this,'clientFilter')">✅ Verified</div>
+    <div class="pill" data-filter="blacklisted" onclick="setFilter(this,'clientFilter')">🚫 Blacklisted</div>
+  </div>
+  <div id="clientList"></div>
+</div>
+<div id="tab-loans" class="tab-panel">
+  <div class="card-title" style="margin-bottom:14px;"><h2>💳 Loan Portfolio</h2>
+    <div class="flex-row"><button class="btn btn-primary" onclick="openModal('modalLoan')">+ New Loan</button><button class="btn btn-print btn-sm" onclick="printLoans()">🖨️ Print</button></div>
+  </div>
+  <div class="pill-group">
+    <div class="pill active" data-filter="all" onclick="setFilter(this,'loanFilter')">All Loans</div>
+    <div class="pill" data-filter="active" onclick="setFilter(this,'loanFilter')">Active</div>
+    <div class="pill" data-filter="overdue" onclick="setFilter(this,'loanFilter')">Overdue</div>
+    <div class="pill" data-filter="repaid" onclick="setFilter(this,'loanFilter')">Repaid</div>
+  </div>
+  <div class="grid-4" id="loanKpis" style="margin-bottom:14px;"></div>
+  <div id="loanList"></div>
+</div>
+<div id="tab-savings" class="tab-panel">
+  <div class="card-title" style="margin-bottom:14px;"><h2>🏦 Savings & Susu Groups</h2>
+    <div class="flex-row"><button class="btn btn-primary" onclick="openModal('modalSavings')">+ New Savings</button><button class="btn btn-gold" onclick="openModal('modalSusu')">+ New Susu Group</button></div>
+  </div>
+  <div class="grid-2">
+    <div><div class="card"><div class="card-title">💰 Savings Accounts</div><div id="savingsList"></div></div></div>
+    <div><div class="card"><div class="card-title">🔄 Susu Groups <small>Rotating Savings</small></div><div id="susuList"></div></div></div>
+  </div>
+</div>
+<div id="tab-stock" class="tab-panel">
+  <div class="card-title" style="margin-bottom:14px;"><h2>📦 Inventory Management</h2>
+    <div class="flex-row"><button class="btn btn-primary" onclick="openModal('modalProduct')">+ Add Product</button><button class="btn btn-print btn-sm" onclick="printInventory()">🖨️ Print</button></div>
+  </div>
+  <div id="stockAlerts" style="margin-bottom:12px;"></div>
+  <input type="text" class="search-input" id="searchStock" placeholder="🔍 Search products…" oninput="renderStock()">
+  <div class="card"><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>Price (₵)</th><th>Stock</th><th>Min Stock</th><th>Value</th><th>Actions</th></tr></thead><tbody id="stockTable"></tbody></table></div></div>
+</div>
+<div id="tab-reports" class="tab-panel">
+  <div class="card-title" style="margin-bottom:14px;"><h2>📊 Reports & Analytics</h2><button class="btn btn-sm btn-outline" onclick="exportCSV()">📎 Export CSV</button></div>
+  <div class="flex-row" style="margin-bottom:14px;">
+    <button class="btn btn-outline btn-sm" onclick="showReport('sales')">📈 Sales Report</button>
+    <button class="btn btn-outline btn-sm" onclick="showReport('loans')">💳 Loan Summary</button>
+    <button class="btn btn-outline btn-sm" onclick="showReport('credit')">⭐ Credit Report</button>
+    <button class="btn btn-outline btn-sm" onclick="showReport('par')">📊 PAR Analysis</button>
+    <button class="btn btn-outline btn-sm" onclick="showReport('kyc')">🆔 KYC Status</button>
+    <button class="btn btn-print btn-sm" onclick="window.print()">🖨️ Print</button>
+  </div>
+  <div class="card" id="reportOutput"><div class="empty-state"><div class="icon">📊</div><p>Select a report above to view data</p></div></div>
+</div>
+</div>
+</div>
+
+<!-- CLIENT MODAL -->
+<div class="modal-overlay" id="modalClient"><div class="modal">
+  <div class="modal-header"><h2 id="modalClientTitle">➕ Register New Client</h2><button class="modal-close" onclick="closeModal('modalClient')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="clientEditId">
+    <div class="form-section"><div class="form-section-title">📋 Personal Information</div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="cName" placeholder="Ama Kofi Mensah"></div><div class="form-group"><label class="form-label">Date of Birth</label><input class="form-input" id="cDob" type="date"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Gender</label><select class="form-input" id="cGender"><option value="">Select</option><option>Female</option><option>Male</option><option>Other</option></select></div><div class="form-group"><label class="form-label">Ghana Card (NIA) ID</label><input class="form-input" id="cGhanaCard" placeholder="GHA-XXXXXXXXX-X"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Phone Number *</label><input class="form-input" id="cPhone" placeholder="024XXXXXXX" maxlength="10"></div><div class="form-group"><label class="form-label">Alternative Phone</label><input class="form-input" id="cPhone2" placeholder="050XXXXXXX"></div></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">🏪 Business Information</div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Business Name</label><input class="form-input" id="cBizName" placeholder="Ama's Store"></div><div class="form-group"><label class="form-label">Business Type</label><select class="form-input" id="cBizType"><option>Provisions</option><option>Vegetables & Fruits</option><option>Clothing & Fabrics</option><option>Electronics</option><option>Food & Catering</option><option>Agriculture</option><option>Hair & Beauty</option><option>Transport</option><option>General Trade</option><option>Other</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Market/Location *</label><input class="form-input" id="cLocation" placeholder="Makola Market, Stall 12B"></div><div class="form-group"><label class="form-label">Digital Address (GhPost GPS)</label><input class="form-input" id="cDigitalAddr" placeholder="GA-123-4567"></div></div>
+      <div class="form-group"><label class="form-label">Business Reg. Number</label><input class="form-input" id="cBizReg" placeholder="GH-12345 (if registered)"><div class="form-hint">Optional — for registered businesses</div></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">📱 Mobile Money Account</div>
+      <div class="form-row"><div class="form-group"><label class="form-label">MoMo Provider</label><select class="form-input" id="cMomoProvider"><option value="">None</option><option>MTN MoMo</option><option>Vodafone Cash</option><option>AirtelTigo Money</option><option>G-Money</option><option>Zeepay</option></select></div><div class="form-group"><label class="form-label">MoMo Number</label><input class="form-input" id="cMomoNum" placeholder="024XXXXXXX"></div></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">🆘 Next of Kin / Emergency Contact</div>
+      <div class="form-row cols-3"><div class="form-group"><label class="form-label">Full Name *</label><input class="form-input" id="cNokName" placeholder="Kofi Mensah"></div><div class="form-group"><label class="form-label">Phone *</label><input class="form-input" id="cNokPhone" placeholder="020XXXXXXX"></div><div class="form-group"><label class="form-label">Relationship</label><select class="form-input" id="cNokRel"><option>Spouse</option><option>Parent</option><option>Sibling</option><option>Child</option><option>Friend</option><option>Other</option></select></div></div>
+    </div>
+    <div id="clientFormError" style="color:var(--danger);font-size:.82rem;margin-top:6px;"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalClient')">Cancel</button><button class="btn btn-primary" onclick="saveClient()">✅ Save Client</button></div>
+</div></div>
+
+<!-- LOAN MODAL -->
+<div class="modal-overlay" id="modalLoan"><div class="modal">
+  <div class="modal-header"><h2>💳 New Loan Application</h2><button class="modal-close" onclick="closeModal('modalLoan')">✕</button></div>
+  <div class="modal-body">
+    <div class="form-section"><div class="form-section-title">👤 Borrower Details</div>
+      <div class="form-group"><label class="form-label">Select Client *</label><select class="form-input" id="lClient" onchange="updateLoanLimit()"><option value="">-- Choose client --</option></select></div>
+      <div id="lClientInfo" style="font-size:.8rem;color:var(--muted);margin-top:-8px;margin-bottom:10px;"></div>
+      <div class="form-group"><label class="form-label">Loan Purpose *</label><select class="form-input" id="lPurpose"><option>Stock Purchase</option><option>Business Expansion</option><option>Equipment Purchase</option><option>School Fees</option><option>Medical Emergency</option><option>Working Capital</option><option>Other</option></select></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">💰 Loan Terms</div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Loan Amount (₵) *</label><input class="form-input" id="lAmount" type="number" min="1" placeholder="500" oninput="calcLoan()"></div><div class="form-group"><label class="form-label">Flat Interest Rate (%)</label><input class="form-input" id="lRate" type="number" min="0" step="0.5" value="5" oninput="calcLoan()"><div class="form-hint">Per repayment period (industry avg 3–8%)</div></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Number of Installments *</label><input class="form-input" id="lTenure" type="number" min="1" value="4" oninput="calcLoan()"></div><div class="form-group"><label class="form-label">Repayment Frequency</label><select class="form-input" id="lFreq" onchange="calcLoan()"><option value="weekly">Weekly</option><option value="biweekly">Bi-weekly</option><option value="monthly" selected>Monthly</option></select></div></div>
+      <div class="form-group"><label class="form-label">Disbursement Date</label><input class="form-input" id="lDate" type="date" oninput="calcLoan()"></div>
+      <div id="loanCalcSummary" style="background:#F0F7F0;border-radius:12px;padding:14px;margin-top:4px;font-size:.85rem;display:none;">
+        <div class="form-row" style="gap:16px;"><div><div style="color:var(--muted);font-size:.72rem;font-weight:700;">TOTAL INTEREST</div><div id="lSumInterest" style="font-size:1.2rem;font-weight:800;color:var(--primary);"></div></div><div><div style="color:var(--muted);font-size:.72rem;font-weight:700;">TOTAL REPAYABLE</div><div id="lSumTotal" style="font-size:1.2rem;font-weight:800;color:var(--primary);"></div></div><div><div style="color:var(--muted);font-size:.72rem;font-weight:700;">INSTALLMENT</div><div id="lSumInstall" style="font-size:1.2rem;font-weight:800;color:var(--primary);"></div></div></div>
+      </div>
+    </div>
+    <div class="form-section"><div class="form-section-title">🤝 Guarantor</div>
+      <div class="form-row cols-3"><div class="form-group"><label class="form-label">Guarantor Name</label><input class="form-input" id="lGuarName" placeholder="Kofi Asante"></div><div class="form-group"><label class="form-label">Phone</label><input class="form-input" id="lGuarPhone" placeholder="020XXXXXXX"></div><div class="form-group"><label class="form-label">Relationship</label><input class="form-input" id="lGuarRel" placeholder="Friend"></div></div>
+    </div>
+    <div class="form-section" style="border:none;padding:0;"><div class="form-section-title">🔒 Collateral</div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Collateral Description</label><input class="form-input" id="lCollateral" placeholder="e.g. Sewing machine, TV set"></div><div class="form-group"><label class="form-label">Estimated Value (₵)</label><input class="form-input" id="lCollateralVal" type="number" min="0" placeholder="0"></div></div>
+      <div class="form-group"><label class="form-label">Payment Method</label><select class="form-input" id="lPayMethod"><option value="cash">Cash</option><option value="mtn">MTN MoMo</option><option value="vodafone">Vodafone Cash</option><option value="airteltigo">AirtelTigo Money</option><option value="bank">Bank Transfer</option></select></div>
+    </div>
+    <div id="loanFormError" style="color:var(--danger);font-size:.82rem;margin-top:6px;"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalLoan')">Cancel</button><button class="btn btn-primary" onclick="saveLoan()">✅ Approve Loan</button></div>
+</div></div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay" id="modalPayment"><div class="modal" style="max-width:460px;">
+  <div class="modal-header"><h2>💸 Record Repayment</h2><button class="modal-close" onclick="closeModal('modalPayment')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="payLoanId"><input type="hidden" id="payInstId">
+    <div id="paymentSummary" style="background:#F0F7F0;border-radius:12px;padding:14px;margin-bottom:14px;font-size:.85rem;"></div>
+    <div class="form-group"><label class="form-label">Amount Paid (₵)</label><input class="form-input" id="payAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+    <div class="form-group"><label class="form-label">Payment Date</label><input class="form-input" id="payDate" type="date"></div>
+    <div class="form-group"><label class="form-label">Payment Method</label><select class="form-input" id="payMethod"><option value="cash">Cash</option><option value="mtn">MTN MoMo</option><option value="vodafone">Vodafone Cash</option><option value="airteltigo">AirtelTigo Money</option><option value="bank">Bank Transfer</option></select></div>
+    <div class="form-group"><label class="form-label">MoMo / Reference Number</label><input class="form-input" id="payRef" placeholder="Optional transaction ID"></div>
+    <div class="form-group"><label class="form-label">Note</label><input class="form-input" id="payNote" placeholder="Optional"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalPayment')">Cancel</button><button class="btn btn-success" onclick="savePayment()">✅ Record Payment</button></div>
+</div></div>
+
+<!-- SAVINGS MODAL -->
+<div class="modal-overlay" id="modalSavings"><div class="modal" style="max-width:500px;">
+  <div class="modal-header"><h2>🏦 Open Savings Account</h2><button class="modal-close" onclick="closeModal('modalSavings')">✕</button></div>
+  <div class="modal-body">
+    <div class="form-group"><label class="form-label">Client *</label><select class="form-input" id="savClient"><option value="">-- Choose client --</option></select></div>
+    <div class="form-group"><label class="form-label">Account Type</label><select class="form-input" id="savType" onchange="toggleSavingsType()"><option value="regular">Regular Savings (1.5%/mo interest)</option><option value="target">Target Savings Goal</option><option value="fixed">Fixed Deposit (2.5%/mo interest)</option></select></div>
+    <div id="targetFields" style="display:none;"><div class="form-row"><div class="form-group"><label class="form-label">Target Amount (₵)</label><input class="form-input" id="savTarget" type="number" min="1" placeholder="5000"></div><div class="form-group"><label class="form-label">Target Date</label><input class="form-input" id="savTargetDate" type="date"></div></div></div>
+    <div class="form-group"><label class="form-label">Opening Deposit (₵)</label><input class="form-input" id="savDeposit" type="number" min="0" step="0.01" placeholder="50.00"></div>
+    <div class="form-group"><label class="form-label">Payment Method</label><select class="form-input" id="savDepositMethod"><option value="cash">Cash</option><option value="mtn">MTN MoMo</option><option value="vodafone">Vodafone Cash</option><option value="airteltigo">AirtelTigo Money</option></select></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalSavings')">Cancel</button><button class="btn btn-primary" onclick="saveSavingsAccount()">✅ Open Account</button></div>
+</div></div>
+
+<!-- SAVINGS DEPOSIT MODAL -->
+<div class="modal-overlay" id="modalSavDeposit"><div class="modal" style="max-width:420px;">
+  <div class="modal-header"><h2 id="savDepositTitle">💰 Savings Deposit / Withdrawal</h2><button class="modal-close" onclick="closeModal('modalSavDeposit')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="savDepositAccId">
+    <div id="savDepositInfo" style="background:#F0F7F0;border-radius:12px;padding:12px;margin-bottom:14px;font-size:.85rem;"></div>
+    <div class="form-group"><label class="form-label">Transaction Type</label><select class="form-input" id="savDepositType"><option value="deposit">Deposit</option><option value="withdrawal">Withdrawal</option></select></div>
+    <div class="form-group"><label class="form-label">Amount (₵)</label><input class="form-input" id="savDepositAmount" type="number" min="0.01" step="0.01" placeholder="0.00"></div>
+    <div class="form-group"><label class="form-label">Payment Method</label><select class="form-input" id="savDepositMethod2"><option value="cash">Cash</option><option value="mtn">MTN MoMo</option><option value="vodafone">Vodafone Cash</option><option value="airteltigo">AirtelTigo</option></select></div>
+    <div class="form-group"><label class="form-label">Reference</label><input class="form-input" id="savDepositRef" placeholder="Optional MoMo / receipt no."></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalSavDeposit')">Cancel</button><button class="btn btn-primary" onclick="saveSavingsTransaction()">✅ Record</button></div>
+</div></div>
+
+<!-- SUSU MODAL -->
+<div class="modal-overlay" id="modalSusu"><div class="modal">
+  <div class="modal-header"><h2>🔄 Create Susu Group</h2><button class="modal-close" onclick="closeModal('modalSusu')">✕</button></div>
+  <div class="modal-body">
+    <div class="form-row"><div class="form-group"><label class="form-label">Group Name *</label><input class="form-input" id="susuName" placeholder="Makola Women's Group"></div><div class="form-group"><label class="form-label">Contribution Amount (₵)</label><input class="form-input" id="susuAmt" type="number" min="1" placeholder="50"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Frequency</label><select class="form-input" id="susuFreq"><option value="daily">Daily</option><option value="weekly" selected>Weekly</option><option value="monthly">Monthly</option></select></div><div class="form-group"><label class="form-label">Start Date</label><input class="form-input" id="susuStart" type="date"></div></div>
+    <div class="form-group"><label class="form-label">Select Members (click to add)</label></div>
+    <div id="susuMemberPicker" class="pill-group" style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:12px;padding:10px;gap:6px;"></div>
+    <div class="form-hint mt-8">Selected: <span id="susuMemberCount">0</span> members — Total payout per turn: ₵<span id="susuPayoutCalc">0</span></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalSusu')">Cancel</button><button class="btn btn-gold" onclick="saveSusuGroup()">✅ Create Group</button></div>
+</div></div>
+
+<!-- SUSU CONTRIBUTION MODAL -->
+<div class="modal-overlay" id="modalSusuContrib"><div class="modal" style="max-width:420px;">
+  <div class="modal-header"><h2>💵 Record Susu Contribution</h2><button class="modal-close" onclick="closeModal('modalSusuContrib')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="scGroupId">
+    <div class="form-group"><label class="form-label">Member</label><select class="form-input" id="scMember"><option value="">-- Select member --</option></select></div>
+    <div class="form-group"><label class="form-label">Amount (₵)</label><input class="form-input" id="scAmount" type="number" min="0.01" step="0.01"></div>
+    <div class="form-group"><label class="form-label">Date</label><input class="form-input" id="scDate" type="date"></div>
+    <div class="form-group"><label class="form-label">Payment Method</label><select class="form-input" id="scMethod"><option value="cash">Cash</option><option value="mtn">MTN MoMo</option><option value="vodafone">Vodafone Cash</option></select></div>
+    <div class="form-group"><label class="form-label">Record Payout to Member?</label><select class="form-input" id="scPayout"><option value="">No payout this round</option></select></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalSusuContrib')">Cancel</button><button class="btn btn-gold" onclick="saveSusuContrib()">✅ Record</button></div>
+</div></div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modalProduct"><div class="modal" style="max-width:480px;">
+  <div class="modal-header"><h2 id="modalProductTitle">📦 Add Product</h2><button class="modal-close" onclick="closeModal('modalProduct')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="prodEditId">
+    <div class="form-row"><div class="form-group"><label class="form-label">Product Name *</label><input class="form-input" id="prodName" placeholder="Sachet Water"></div><div class="form-group"><label class="form-label">Category</label><select class="form-input" id="prodCat"><option>Food & Beverages</option><option>Household</option><option>Personal Care</option><option>Clothing</option><option>Electronics</option><option>Agriculture</option><option>Other</option></select></div></div>
+    <div class="form-row cols-3"><div class="form-group"><label class="form-label">Selling Price (₵)</label><input class="form-input" id="prodPrice" type="number" min="0" step="0.01" placeholder="2.00"></div><div class="form-group"><label class="form-label">Cost Price (₵)</label><input class="form-input" id="prodCost" type="number" min="0" step="0.01" placeholder="1.50"></div><div class="form-group"><label class="form-label">Opening Stock</label><input class="form-input" id="prodStock" type="number" min="0" placeholder="100"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Min Stock Alert Level</label><input class="form-input" id="prodMinStock" type="number" min="0" placeholder="20"><div class="form-hint">Alert when stock drops below this</div></div><div class="form-group"><label class="form-label">Supplier</label><input class="form-input" id="prodSupplier" placeholder="Supplier name (optional)"></div></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalProduct')">Cancel</button><button class="btn btn-primary" onclick="saveProduct()">✅ Save Product</button></div>
+</div></div>
+
+<!-- CLIENT PROFILE MODAL -->
+<div class="modal-overlay" id="modalProfile"><div class="modal" style="max-width:780px;">
+  <div class="modal-header"><h2 id="profileTitle">Client Profile</h2>
+    <div class="flex-row"><button class="btn btn-sm btn-print" onclick="printClientReport()">🖨️ Print</button><button class="modal-close" onclick="closeModal('modalProfile')">✕</button></div>
+  </div>
+  <div class="modal-body" style="max-height:82vh;"><div id="profileContent"></div></div>
+</div></div>
+
+<!-- BLACKLIST MODAL -->
+<div class="modal-overlay" id="modalBlacklist"><div class="modal" style="max-width:420px;">
+  <div class="modal-header"><h2>🚫 Blacklist / Watchlist Client</h2><button class="modal-close" onclick="closeModal('modalBlacklist')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="blClientId">
+    <div class="form-group"><label class="form-label">Action</label><select class="form-input" id="blAction"><option value="blacklist">🚫 Blacklist (block from new loans)</option><option value="watchlist">⚠️ Watchlist (flag for monitoring)</option><option value="clear">✅ Clear (remove flags)</option></select></div>
+    <div class="form-group"><label class="form-label">Reason *</label><textarea class="form-input" id="blReason" rows="3" placeholder="e.g. Loan default, fraudulent documents…" style="border-radius:12px;"></textarea></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalBlacklist')">Cancel</button><button class="btn btn-danger" onclick="saveBlacklist()">Apply</button></div>
+</div></div>
+
+<!-- RECORD SALE MODAL -->
+<div class="modal-overlay" id="modalSale"><div class="modal" style="max-width:460px;">
+  <div class="modal-header"><h2>🛒 Record Sale</h2><button class="modal-close" onclick="closeModal('modalSale')">✕</button></div>
+  <div class="modal-body">
+    <input type="hidden" id="saleClientId">
+    <div class="form-group"><label class="form-label">Client</label><input class="form-input" id="saleClientName" readonly style="background:#F9F7F4;"></div>
+    <div class="form-group"><label class="form-label">Product</label><select class="form-input" id="saleProduct" onchange="fillSalePrice()"><option value="">-- Select product --</option></select></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Unit Price (₵)</label><input class="form-input" id="salePrice" type="number" min="0" step="0.01" oninput="calcSaleTotal()"></div><div class="form-group"><label class="form-label">Quantity</label><input class="form-input" id="saleQty" type="number" min="1" value="1" oninput="calcSaleTotal()"></div></div>
+    <div class="form-group"><label class="form-label">Total (₵)</label><input class="form-input" id="saleTotal" readonly style="font-weight:800;font-size:1.1rem;background:#F0F7F0;"></div>
+    <div class="form-group"><label class="form-label">Payment Method</label><select class="form-input" id="saleMethod"><option value="cash">Cash</option><option value="credit">Credit (owe)</option><option value="mtn">MTN MoMo</option><option value="vodafone">Vodafone Cash</option></select></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-outline" onclick="closeModal('modalSale')">Cancel</button><button class="btn btn-primary" onclick="saveSale()">✅ Record Sale</button></div>
+</div></div>
+
+<script>
+let clients=[],loans=[],savings=[],susuGroups=[],products=[];
+let clientFilter='all',loanFilter='all',currentProfileId=null;
+function gid(id){return document.getElementById(id);}
+function fmt(n){return '₵'+parseFloat(n||0).toFixed(2);}
+function today(){return new Date().toISOString().split('T')[0];}
+function genId(p){return p+Date.now().toString(36).toUpperCase().slice(-4)+Math.random().toString(36).slice(2,5).toUpperCase();}
+function save(){try{localStorage.setItem('mtp2',JSON.stringify({clients,loans,savings,susuGroups,products}));}catch(e){}}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem('mtp2')||'{}');clients=d.clients||[];loans=d.loans||[];savings=d.savings||[];susuGroups=d.susuGroups||[];products=d.products||[];}catch(e){}
+  if(!clients.length)seedData();
+}
+function seedData(){
+  clients=[
+    {id:'C001',name:'Ama Mensah',phone:'0244123456',phone2:'',phoneVerified:true,phoneVerifiedDate:'2025-01-05',dob:'1982-06-14',gender:'Female',ghanaCard:'GHA-100200300-4',digitalAddress:'GA-123-4567',bizName:"Ama's Provisions",bizType:'Provisions',bizReg:'GH-55123',location:'Makola Market, Stall 12B',nokName:'Kofi Mensah',nokPhone:'0201234567',nokRel:'Spouse',momoProvider:'MTN MoMo',momoNum:'0244123456',identityVerified:true,identityVerifiedDate:'2025-01-05',blacklisted:false,watchlist:false,blacklistReason:'',joinedDate:'2025-01-01',sales:[{id:'S1',product:'Sachet Water',price:2,qty:100,total:200,method:'cash',date:'2025-01-10'},{id:'S2',product:'Cooking Oil',price:15,qty:10,total:150,method:'mtn',date:'2025-02-03'},{id:'S3',product:'Rice 5kg',price:45,qty:5,total:225,method:'cash',date:'2025-03-15'}],balance:575,creditLimit:2000},
+    {id:'C002',name:'Kwame Asare',phone:'0544123457',phone2:'0274567890',phoneVerified:true,phoneVerifiedDate:'2025-01-06',dob:'1975-11-23',gender:'Male',ghanaCard:'GHA-200300400-5',digitalAddress:'GA-456-7890',bizName:'Kwame Vegetables',bizType:'Vegetables & Fruits',bizReg:'',location:'Makola Market, Shed 3',nokName:'Abena Asare',nokPhone:'0551234567',nokRel:'Spouse',momoProvider:'Vodafone Cash',momoNum:'0204567890',identityVerified:false,identityVerifiedDate:null,blacklisted:false,watchlist:false,blacklistReason:'',joinedDate:'2025-01-02',sales:[{id:'S4',product:'Tomatoes',price:5,qty:50,total:250,method:'cash',date:'2025-01-15'}],balance:250,creditLimit:1000},
+    {id:'C003',name:'Efua Boateng',phone:'0204123458',phone2:'',phoneVerified:false,phoneVerifiedDate:null,dob:'1990-03-08',gender:'Female',ghanaCard:'',digitalAddress:'',bizName:'Efua Fashions',bizType:'Clothing & Fabrics',bizReg:'',location:'Makola Market, Row 5',nokName:'Kweku Boateng',nokPhone:'0244987654',nokRel:'Parent',momoProvider:'AirtelTigo Money',momoNum:'0274123458',identityVerified:false,identityVerifiedDate:null,blacklisted:false,watchlist:true,blacklistReason:'Late on previous loan x2',joinedDate:'2025-02-01',sales:[],balance:0,creditLimit:500},
+    {id:'C004',name:'Yaw Darko',phone:'0274123459',phone2:'',phoneVerified:false,phoneVerifiedDate:null,dob:'1968-09-17',gender:'Male',ghanaCard:'GHA-400500600-8',digitalAddress:'GA-789-0123',bizName:'Darko General Store',bizType:'General Trade',bizReg:'GH-11234',location:'Kantamanto Market',nokName:'Adwoa Darko',nokPhone:'0244651234',nokRel:'Spouse',momoProvider:'MTN MoMo',momoNum:'0274123459',identityVerified:true,identityVerifiedDate:'2025-02-05',blacklisted:false,watchlist:false,blacklistReason:'',joinedDate:'2025-02-10',sales:[{id:'S5',product:'Sugar 2kg',price:20,qty:30,total:600,method:'cash',date:'2025-02-20'},{id:'S6',product:'Cooking Oil',price:15,qty:20,total:300,method:'vodafone',date:'2025-03-10'}],balance:900,creditLimit:1000}
+  ];
+  products=[
+    {id:'P001',name:'Sachet Water',cat:'Food & Beverages',price:2,cost:1.2,stock:500,minStock:100,supplier:'Pure Water Ltd'},
+    {id:'P002',name:'Tomato Paste',cat:'Food & Beverages',price:4,cost:2.5,stock:200,minStock:50,supplier:'Richway Foods'},
+    {id:'P003',name:'Cooking Oil (1L)',cat:'Food & Beverages',price:15,cost:10,stock:45,minStock:50,supplier:'Frytol'},
+    {id:'P004',name:'Rice (5kg)',cat:'Food & Beverages',price:45,cost:32,stock:80,minStock:30,supplier:'MPS Rice'},
+    {id:'P005',name:'Sugar (2kg)',cat:'Food & Beverages',price:20,cost:14,stock:18,minStock:30,supplier:'Cane Sugar Co'},
+    {id:'P006',name:'Detergent (500g)',cat:'Household',price:8,cost:5.5,stock:120,minStock:40,supplier:'PZ Cussons'}
+  ];
+  const l1=makeLoan({id:'L001',clientId:'C001',amount:1000,interestRate:5,tenure:4,freq:'monthly',purpose:'Stock Purchase',guarName:'Kofi Mensah',guarPhone:'0201234567',guarRel:'Spouse',collateral:'Sewing machine',collateralVal:500,disbDate:'2025-01-15',payMethod:'cash'});
+  l1.installments[0].paid=true;l1.installments[0].paidDate='2025-02-15';l1.installments[0].paidOnTime=true;l1.installments[0].payMethod='cash';
+  l1.installments[1].paid=true;l1.installments[1].paidDate='2025-03-17';l1.installments[1].paidOnTime=false;l1.installments[1].payMethod='mtn';
+  l1.repaidAmount=l1.installmentAmount*2;loans=[l1];
+  const l2=makeLoan({id:'L002',clientId:'C002',amount:500,interestRate:4,tenure:4,freq:'weekly',purpose:'Working Capital',guarName:'',guarPhone:'',guarRel:'',collateral:'',collateralVal:0,disbDate:'2025-02-01',payMethod:'vodafone'});
+  l2.installments[0].paid=true;l2.installments[0].paidDate='2025-02-08';l2.installments[0].paidOnTime=true;l2.repaidAmount=l2.installmentAmount;loans.push(l2);
+  savings=[
+    {id:'SAV001',clientId:'C001',type:'regular',balance:350,targetAmount:null,targetDate:null,interestRate:1.5,transactions:[{id:'T1',date:'2025-01-01',type:'deposit',amount:200,balance:200,ref:'Opening',method:'cash'},{id:'T2',date:'2025-02-01',type:'deposit',amount:150,balance:350,ref:'Monthly savings',method:'mtn'}],createdAt:'2025-01-01'},
+    {id:'SAV002',clientId:'C004',type:'target',balance:600,targetAmount:2000,targetDate:'2025-12-31',interestRate:1.5,transactions:[{id:'T3',date:'2025-02-10',type:'deposit',amount:600,balance:600,ref:'Opening',method:'cash'}],createdAt:'2025-02-10'}
+  ];
+  susuGroups=[{id:'SG001',name:"Makola Women's Group",members:['C001','C003'],contribAmount:100,freq:'weekly',startDate:'2025-01-06',payoutOrder:['C001','C003'],currentRound:1,contributions:[{memberId:'C001',date:'2025-01-06',amount:100,method:'cash'},{memberId:'C003',date:'2025-01-06',amount:100,method:'cash'}],payouts:[{memberId:'C001',date:'2025-01-06',amount:200}]}];
+  save();
+}
+function makeLoan({id,clientId,amount,interestRate,tenure,freq,purpose,guarName,guarPhone,guarRel,collateral,collateralVal,disbDate,payMethod}){
+  const interest=amount*(interestRate/100)*tenure,total=amount+interest,inst=total/tenure,installments=[];
+  const base=new Date(disbDate||today());
+  for(let i=0;i<tenure;i++){const d=new Date(base);if(freq==='weekly')d.setDate(d.getDate()+7*(i+1));else if(freq==='biweekly')d.setDate(d.getDate()+14*(i+1));else d.setMonth(d.getMonth()+(i+1));installments.push({id:i+1,dueDate:d.toISOString().split('T')[0],amount:parseFloat(inst.toFixed(2)),principal:parseFloat((amount/tenure).toFixed(2)),interest:parseFloat((interest/tenure).toFixed(2)),paid:false,paidDate:null,paidOnTime:false,payMethod:'',ref:'',lateFee:0});}
+  return{id:id||genId('L'),clientId,amount,interestRate,tenure,freq,interestAmount:interest,totalRepayable:total,installmentAmount:parseFloat(inst.toFixed(2)),repaidAmount:0,repaid:false,purpose,guarName,guarPhone,guarRel,collateral,collateralVal,disbDate:disbDate||today(),dueDate:installments[installments.length-1]?.dueDate||'',gracePeriodDays:3,penaltyRate:1,payMethod,installments,notes:'',createdAt:new Date().toISOString()};
+}
+function creditScore(client){
+  let score=300;const factors={};const cLoans=loans.filter(l=>l.clientId===client.id);
+  let ph=96;
+  if(cLoans.length){let total=0,onTime=0,late=0,missed=0;cLoans.forEach(l=>{(l.installments||[]).forEach(i=>{total++;if(i.paid){if(i.paidOnTime)onTime++;else late++;}else if(new Date(i.dueDate)<new Date())missed++;});});ph=total?Math.round((onTime/total)*192-late*12-missed*25):96;ph=Math.max(0,Math.min(192,ph));}
+  score+=ph;factors.payment={score:ph,max:192,label:'Payment History'};
+  const outstanding=cLoans.filter(l=>!l.repaid).reduce((s,l)=>s+(l.amount-l.repaidAmount),0);
+  const limit=Math.max(client.creditLimit||500,500);const util=outstanding/limit;
+  let du=util===0?165:util<=0.3?130:util<=0.5?90:util<=0.7?50:10;
+  score+=du;factors.debt={score:du,max:165,label:'Debt Utilization'};
+  const days=Math.max(0,Math.floor((new Date()-new Date(client.joinedDate||'2025-01-01'))/86400000));
+  const rl=Math.min(Math.round(days/365*82),82);score+=rl;factors.relationship={score:rl,max:82,label:'Relationship Length'};
+  const ta=Math.min((client.sales?.length||0)*4,55);score+=ta;factors.activity={score:ta,max:55,label:'Transaction Volume'};
+  const sav=savings.find(s=>s.clientId===client.id);const sb=Math.min(Math.round(((sav?.balance||0)/500)*55),55);score+=sb;factors.savings={score:sb,max:55,label:'Savings Behavior'};
+  if(client.phoneVerified)score+=10;if(client.identityVerified)score+=15;
+  if(client.blacklisted)score=Math.min(score,350);if(client.watchlist)score-=30;
+  score=Math.round(Math.max(300,Math.min(850,score)));
+  let lim=score>=750?10000:score>=700?5000:score>=650?3000:score>=600?2000:score>=550?1000:score>=450?500:0;
+  let risk=score>=700?'Low':score>=500?'Medium':'High';
+  let riskColor=score>=700?'#059669':score>=500?'#D97706':'#DC2626';
+  return{score,risk,riskColor,factors,recommendedLimit:lim};
+}
+function getDPD(loan){if(loan.repaid)return 0;let max=0;const now=new Date();(loan.installments||[]).forEach(i=>{if(!i.paid&&new Date(i.dueDate)<now)max=Math.max(max,Math.floor((now-new Date(i.dueDate))/86400000));});return max;}
+function calcPAR(threshold){const active=loans.filter(l=>!l.repaid);const portfolio=active.reduce((s,l)=>s+(l.amount-l.repaidAmount),0);const atRisk=active.filter(l=>getDPD(l)>threshold).reduce((s,l)=>s+(l.amount-l.repaidAmount),0);return{amount:atRisk,pct:portfolio>0?(atRisk/portfolio*100).toFixed(1):'0.0',portfolio};}
+function renderDashboard(){
+  gid('todayDate').textContent=new Date().toLocaleDateString('en-GH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const totalPortfolio=loans.filter(l=>!l.repaid).reduce((s,l)=>s+(l.amount-l.repaidAmount),0);
+  const totalSavings=savings.reduce((s,a)=>s+a.balance,0);const par30=calcPAR(30);
+  gid('dashKpis').innerHTML=`<div class="kpi green"><div class="kpi-label">Total Clients</div><div class="kpi-value">${clients.length}</div><div class="kpi-sub">${clients.filter(c=>c.identityVerified).length} ID-verified</div></div><div class="kpi gold"><div class="kpi-label">Active Portfolio</div><div class="kpi-value" style="font-size:1.5rem;">${fmt(totalPortfolio)}</div><div class="kpi-sub">${loans.filter(l=>!l.repaid).length} active loans</div></div><div class="kpi ${parseFloat(par30.pct)>5?'red':'green'}"><div class="kpi-label">PAR30</div><div class="kpi-value">${par30.pct}%</div><div class="kpi-sub">${fmt(par30.amount)} at risk</div></div><div class="kpi blue"><div class="kpi-label">Savings Pool</div><div class="kpi-value" style="font-size:1.5rem;">${fmt(totalSavings)}</div><div class="kpi-sub">${savings.length} accounts</div></div>`;
+  gid('headerKpis').innerHTML=`<div class="hkpi"><div class="hkpi-val">${clients.length}</div><div class="hkpi-lbl">Clients</div></div><div class="hkpi"><div class="hkpi-val">${fmt(totalPortfolio)}</div><div class="hkpi-lbl">Portfolio</div></div><div class="hkpi"><div class="hkpi-val">${par30.pct}%</div><div class="hkpi-lbl">PAR30</div></div><div class="hkpi"><div class="hkpi-val">${fmt(totalSavings)}</div><div class="hkpi-lbl">Savings</div></div>`;
+  const p0=calcPAR(0),p30b=calcPAR(30),p60=calcPAR(60),p90=calcPAR(90);
+  gid('parMetrics').innerHTML=`<div style="margin-bottom:10px;"><div class="flex-row" style="justify-content:space-between;font-size:.8rem;"><span>🟡 PAR1 (Any overdue)</span><span><strong>${p0.pct}%</strong> — ${fmt(p0.amount)}</span></div><div class="par-bar-wrap"><div class="par-bar par-0" style="width:${Math.min(p0.pct,100)}%"></div></div></div><div style="margin-bottom:10px;"><div class="flex-row" style="justify-content:space-between;font-size:.8rem;"><span>🟠 PAR30</span><span><strong>${p30b.pct}%</strong> — ${fmt(p30b.amount)}</span></div><div class="par-bar-wrap"><div class="par-bar par-30" style="width:${Math.min(p30b.pct,100)}%"></div></div></div><div style="margin-bottom:10px;"><div class="flex-row" style="justify-content:space-between;font-size:.8rem;"><span>🔴 PAR60</span><span><strong>${p60.pct}%</strong> — ${fmt(p60.amount)}</span></div><div class="par-bar-wrap"><div class="par-bar par-60" style="width:${Math.min(p60.pct,100)}%"></div></div></div><div><div class="flex-row" style="justify-content:space-between;font-size:.8rem;"><span>⚫ PAR90</span><span><strong>${p90.pct}%</strong> — ${fmt(p90.amount)}</span></div><div class="par-bar-wrap"><div class="par-bar par-90" style="width:${Math.min(p90.pct,100)}%"></div></div></div>`;
+  const low=clients.filter(c=>creditScore(c).risk==='Low').length,med=clients.filter(c=>creditScore(c).risk==='Medium').length,hi=clients.filter(c=>creditScore(c).risk==='High').length,bl=clients.filter(c=>c.blacklisted).length,total=clients.length||1;
+  gid('riskDist').innerHTML=`<div style="font-size:.82rem;"><div class="flex-row" style="justify-content:space-between;margin-bottom:4px;"><span>🟢 Low Risk</span><span><strong>${low}</strong> (${(low/total*100).toFixed(0)}%)</span></div><div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${low/total*100}%;background:var(--success);"></div></div><div class="flex-row" style="justify-content:space-between;margin-bottom:4px;"><span>🟡 Medium Risk</span><span><strong>${med}</strong> (${(med/total*100).toFixed(0)}%)</span></div><div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${med/total*100}%;background:var(--warning);"></div></div><div class="flex-row" style="justify-content:space-between;margin-bottom:4px;"><span>🔴 High Risk</span><span><strong>${hi}</strong> (${(hi/total*100).toFixed(0)}%)</span></div><div class="progress-bar" style="margin-bottom:10px;"><div class="progress-fill" style="width:${hi/total*100}%;background:var(--danger);"></div></div>${bl?`<div class="flex-row" style="justify-content:space-between;margin-bottom:4px;"><span>🚫 Blacklisted</span><span><strong>${bl}</strong></span></div><div class="progress-bar"><div class="progress-fill" style="width:${bl/total*100}%;background:#111;"></div></div>`:''}</div>`;
+  let alerts=[];
+  loans.filter(l=>!l.repaid).forEach(l=>{const dpd=getDPD(l);const c=clients.find(c=>c.id===l.clientId);if(dpd>90)alerts.push({type:'danger',msg:`🚨 ${c?.name||'?'} — Loan ${l.id} is ${dpd} days overdue (PAR90).`});else if(dpd>30)alerts.push({type:'danger',msg:`🔴 ${c?.name||'?'} — Loan ${l.id} is ${dpd} DPD (PAR60).`});else if(dpd>0)alerts.push({type:'warning',msg:`⚠️ ${c?.name||'?'} — Loan ${l.id} is ${dpd} DPD. Contact immediately.`});});
+  products.filter(p=>p.stock<=p.minStock).forEach(p=>alerts.push({type:'warning',msg:`📦 Low stock: ${p.name} (${p.stock} units remaining)`}));
+  clients.filter(c=>!c.identityVerified).forEach(c=>alerts.push({type:'info',msg:`🆔 ${c.name} — identity not yet verified`}));
+  gid('alertCount').textContent=`${alerts.length} alert${alerts.length!==1?'s':''}`;
+  gid('dashAlerts').innerHTML=alerts.length?alerts.slice(0,8).map(a=>`<div class="alert-item alert-${a.type}">${a.msg}</div>`).join(''):'<div class="alert-success alert-item">✅ All good — no critical alerts right now</div>';
+  const ranked=[...clients].sort((a,b)=>(b.sales||[]).reduce((s,i)=>s+i.total,0)-(a.sales||[]).reduce((s,i)=>s+i.total,0)).slice(0,5);
+  gid('topClients').innerHTML=ranked.map((c,i)=>{const rev=(c.sales||[]).reduce((s,i)=>s+i.total,0);const{score,risk}=creditScore(c);return`<div class="flex-row" style="padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="openProfile('${c.id}')"><span style="font-weight:800;color:var(--muted);width:20px;">${i+1}</span><div class="person-avatar" style="width:32px;height:32px;font-size:.85rem;">${c.name[0]}</div><div style="flex:1;"><div style="font-weight:700;font-size:.85rem;">${c.name}</div><div style="font-size:.72rem;color:var(--muted);">${c.location}</div></div><div style="text-align:right;"><div style="font-weight:800;font-size:.88rem;">${fmt(rev)}</div><span class="badge badge-${risk.toLowerCase()}">${risk}</span></div></div>`;}).join('');
+}
+function renderClients(){
+  const q=(gid('searchClients')?.value||'').toLowerCase();
+  let list=clients.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q)||(c.ghanaCard||'').toLowerCase().includes(q)||(c.location||'').toLowerCase().includes(q)||(c.bizName||'').toLowerCase().includes(q));
+  if(clientFilter==='low')list=list.filter(c=>creditScore(c).risk==='Low');else if(clientFilter==='medium')list=list.filter(c=>creditScore(c).risk==='Medium');else if(clientFilter==='high')list=list.filter(c=>creditScore(c).risk==='High');else if(clientFilter==='verified')list=list.filter(c=>c.phoneVerified&&c.identityVerified);else if(clientFilter==='blacklisted')list=list.filter(c=>c.blacklisted);
+  list.sort((a,b)=>a.name.localeCompare(b.name));
+  const container=gid('clientList');
+  if(!list.length){container.innerHTML='<div class="empty-state"><div class="icon">👥</div><p>No clients match your search</p></div>';return;}
+  container.innerHTML=list.map(c=>{const{score,risk,riskColor}=creditScore(c);const cLoans=loans.filter(l=>l.clientId===c.id&&!l.repaid);return`<div class="person-card ${c.blacklisted?'blacklisted':''}" onclick="openProfile('${c.id}')"><div class="person-avatar">${c.name[0]}</div><div class="person-info"><div class="person-name">${c.name} ${c.blacklisted?'<span class="badge badge-black">🚫 Blacklisted</span>':''} ${c.watchlist&&!c.blacklisted?'<span class="badge badge-watch">⚠️ Watchlist</span>':''}</div><div class="person-sub">📞 ${c.phone} ${c.momoProvider?'· '+c.momoProvider:''}</div><div class="person-sub">📍 ${c.location} · 🏪 ${c.bizType}</div></div><div style="text-align:center;min-width:70px;"><div style="font-size:1.4rem;font-weight:800;font-family:'DM Serif Display',serif;color:${riskColor};">${score}</div><span class="badge badge-${risk.toLowerCase()}">${risk}</span></div><div style="font-size:.75rem;text-align:center;min-width:80px;"><div>${c.phoneVerified?'✅':'❌'} Phone</div><div>${c.identityVerified?'✅':'❌'} ID</div><div style="margin-top:4px;color:var(--info);">${cLoans.length?cLoans.length+' loan(s)':''}</div></div></div>`;}).join('');
+}
+function openProfile(clientId){
+  currentProfileId=clientId;const c=clients.find(x=>x.id===clientId);if(!c)return;
+  const{score,risk,riskColor,factors,recommendedLimit}=creditScore(c);
+  const cLoans=loans.filter(l=>l.clientId===clientId);const cSav=savings.find(s=>s.clientId===clientId);
+  const totalSales=(c.sales||[]).reduce((s,i)=>s+i.total,0);const outstanding=cLoans.filter(l=>!l.repaid).reduce((s,l)=>s+(l.amount-l.repaidAmount),0);
+  gid('profileTitle').textContent=`${c.name} — Client Profile`;
+  const circumference=2*Math.PI*38,offset=circumference-(score-300)/550*circumference;
+  gid('profileContent').innerHTML=`<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px;"><div class="person-avatar" style="width:64px;height:64px;font-size:1.6rem;">${c.name[0]}</div><div style="flex:1;"><div style="font-family:'DM Serif Display',serif;font-size:1.4rem;">${c.name}</div><div style="color:var(--muted);font-size:.85rem;">📞 ${c.phone} &nbsp; 📍 ${c.location} &nbsp; 🏪 ${c.bizType}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">${c.phoneVerified?'<span class="badge badge-verified">✅ Phone Verified</span>':'<span class="badge badge-unverified">❌ Phone Not Verified</span>'}${c.identityVerified?'<span class="badge badge-verified">✅ ID Verified</span>':'<span class="badge badge-unverified">❌ ID Not Verified</span>'}${c.blacklisted?'<span class="badge badge-black">🚫 Blacklisted</span>':''}${c.watchlist&&!c.blacklisted?'<span class="badge badge-watch">⚠️ Watchlist</span>':''}</div></div><div style="text-align:center;"><div class="score-ring"><svg viewBox="0 0 100 100" width="100" height="100"><circle cx="50" cy="50" r="38" fill="none" stroke="#F0ECE7" stroke-width="10"/><circle cx="50" cy="50" r="38" fill="none" stroke="${riskColor}" stroke-width="10" stroke-dasharray="${circumference}" stroke-dashoffset="${offset}" stroke-linecap="round"/></svg><div class="score-ring-num"><div class="num" style="color:${riskColor};">${score}</div><div class="lbl">${risk} Risk</div></div></div><div style="font-size:.72rem;color:var(--muted);">Rec. Limit: <strong>${fmt(recommendedLimit)}</strong></div></div></div>
+  <div class="flex-row" style="margin-bottom:14px;flex-wrap:wrap;gap:8px;"><button class="btn btn-sm btn-outline" onclick="openSaleModal('${c.id}')">🛒 Record Sale</button><button class="btn btn-sm btn-primary" onclick="prefillLoan('${c.id}')">💳 New Loan</button><button class="btn btn-sm btn-info" onclick="openPhoneVerify('${c.id}')">📱 Verify Phone</button><button class="btn btn-sm" style="background:#6F42C1;color:#fff;" onclick="doIdentityVerify('${c.id}')">🆔 Verify ID</button><button class="btn btn-sm btn-danger" onclick="openBlacklist('${c.id}')">🚫 Flag Client</button><button class="btn btn-sm btn-outline" onclick="editClient('${c.id}')">✏️ Edit KYC</button></div>
+  <div class="ptab-bar"><div class="ptab active" onclick="switchPtab(this,'ptab-overview')">📊 Overview</div><div class="ptab" onclick="switchPtab(this,'ptab-kyc')">🆔 KYC</div><div class="ptab" onclick="switchPtab(this,'ptab-loans')">💳 Loans (${cLoans.length})</div><div class="ptab" onclick="switchPtab(this,'ptab-savings')">💰 Savings</div><div class="ptab" onclick="switchPtab(this,'ptab-sales')">🛒 Sales (${(c.sales||[]).length})</div></div>
+  <div id="ptab-overview" class="ptab-content active"><div class="grid-4" style="margin-bottom:14px;"><div class="stat-mini"><div class="kpi-label">Revenue</div><div style="font-weight:800;font-size:1.1rem;">${fmt(totalSales)}</div></div><div class="stat-mini"><div class="kpi-label">Outstanding</div><div style="font-weight:800;font-size:1.1rem;color:${outstanding>0?'var(--danger)':'var(--success)'};">${fmt(outstanding)}</div></div><div class="stat-mini"><div class="kpi-label">Savings Balance</div><div style="font-weight:800;font-size:1.1rem;">${fmt(cSav?.balance||0)}</div></div><div class="stat-mini"><div class="kpi-label">Member Since</div><div style="font-weight:700;font-size:.9rem;">${c.joinedDate}</div></div></div><div style="margin-bottom:12px;font-weight:700;font-size:.85rem;">Credit Score Breakdown</div>${Object.entries(factors).map(([k,f])=>`<div class="score-factor"><div style="width:140px;font-size:.78rem;color:var(--muted);">${f.label}</div><div class="score-factor-bar-wrap"><div class="score-factor-bar" style="width:${f.score/f.max*100}%;"></div></div><div class="score-factor-val" style="color:var(--primary);">${f.score}/${f.max}</div></div>`).join('')}${c.blacklistReason?`<div class="alert-item alert-danger mt-12">🚫 <strong>Flag note:</strong> ${c.blacklistReason}</div>`:''}</div>
+  <div id="ptab-kyc" class="ptab-content"><div class="info-grid"><div class="info-item"><label>Full Name</label><span>${c.name}</span></div><div class="info-item"><label>Date of Birth</label><span>${c.dob||'—'}</span></div><div class="info-item"><label>Gender</label><span>${c.gender||'—'}</span></div><div class="info-item"><label>Ghana Card (NIA)</label><span>${c.ghanaCard||'—'}</span></div><div class="info-item"><label>Phone</label><span>${c.phone} ${c.phone2?'/ '+c.phone2:''}</span></div><div class="info-item"><label>Digital Address</label><span>${c.digitalAddress||'—'}</span></div><div class="info-item"><label>Location / Stall</label><span>${c.location}</span></div><div class="info-item"><label>Business Name</label><span>${c.bizName||'—'}</span></div><div class="info-item"><label>Business Type</label><span>${c.bizType}</span></div><div class="info-item"><label>Business Reg No.</label><span>${c.bizReg||'—'}</span></div><div class="info-item"><label>MoMo Provider</label><span>${c.momoProvider||'—'}</span></div><div class="info-item"><label>MoMo Number</label><span>${c.momoNum||'—'}</span></div><div class="info-item"><label>Next of Kin</label><span>${c.nokName||'—'} (${c.nokRel||'—'})</span></div><div class="info-item"><label>NOK Phone</label><span>${c.nokPhone||'—'}</span></div><div class="info-item"><label>Phone Verified</label><span>${c.phoneVerified?'✅ '+c.phoneVerifiedDate:'❌ No'}</span></div><div class="info-item"><label>ID Verified</label><span>${c.identityVerified?'✅ '+c.identityVerifiedDate:'❌ No'}</span></div></div></div>
+  <div id="ptab-loans" class="ptab-content">${cLoans.length?cLoans.map(l=>{const dpd=getDPD(l);const remaining=l.amount-l.repaidAmount;return`<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;"><div class="flex-row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;"><div><div style="font-weight:700;">${l.id} — ${fmt(l.amount)} @ ${l.interestRate}% × ${l.tenure} ${l.freq}</div><div style="font-size:.78rem;color:var(--muted);">Purpose: ${l.purpose} · Disbursed: ${l.disbDate}</div>${l.guarName?`<div style="font-size:.78rem;color:var(--muted);">Guarantor: ${l.guarName} (${l.guarPhone})</div>`:''} ${l.collateral?`<div style="font-size:.78rem;color:var(--muted);">Collateral: ${l.collateral} — ${fmt(l.collateralVal)}</div>`:''}</div><div style="text-align:right;">${l.repaid?'<span class="badge badge-paid">✅ Repaid</span>':dpd>0?`<span class="badge badge-overdue">⚠️ ${dpd} DPD</span>`:'<span class="badge badge-active">Active</span>'}<div style="font-size:.8rem;margin-top:4px;">Remaining: <strong>${fmt(remaining)}</strong></div></div></div><div style="margin-top:10px;font-weight:700;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;">Installment Schedule</div><div class="table-wrap" style="margin-top:6px;"><table class="amort-table"><thead><tr><th>#</th><th>Due Date</th><th>Amount</th><th>Principal</th><th>Interest</th><th>Status</th><th>Action</th></tr></thead><tbody>${(l.installments||[]).map(i=>{const isOverdue=!i.paid&&new Date(i.dueDate)<new Date();const iclass=i.paid?'amort-paid':isOverdue?'amort-overdue':'';return`<tr class="${iclass}"><td>${i.id}</td><td>${i.dueDate}</td><td>${fmt(i.amount)}</td><td>${fmt(i.principal)}</td><td>${fmt(i.interest)}</td><td>${i.paid?`<span class="inst-paid">✅ ${i.paidDate}</span>`:isOverdue?'<span class="inst-overdue">OVERDUE</span>':'<span class="inst-due">Pending</span>'}</td><td>${!i.paid&&!l.repaid?`<button class="btn btn-xs btn-success" onclick="openPaymentModal('${l.id}',${i.id})">Pay</button>`:''}</td></tr>`;}).join('')}</tbody></table></div></div>`;}).join(''):'<div class="empty-state"><div class="icon">💳</div><p>No loans on record</p></div>'}</div>
+  <div id="ptab-savings" class="ptab-content">${cSav?`<div style="background:var(--gold-bg);border:1px solid #FDE68A;border-radius:14px;padding:16px;"><div class="flex-row" style="justify-content:space-between;"><div><div style="font-weight:700;font-size:.85rem;">Account ${cSav.id} · ${cSav.type.charAt(0).toUpperCase()+cSav.type.slice(1)} Savings</div><div style="font-size:.78rem;color:var(--muted);">Interest: ${cSav.interestRate}%/month · Opened: ${cSav.createdAt?.split('T')[0]}</div>${cSav.targetAmount?`<div style="font-size:.78rem;margin-top:4px;">Target: ${fmt(cSav.targetAmount)} by ${cSav.targetDate} — <strong>${(cSav.balance/cSav.targetAmount*100).toFixed(0)}% reached</strong></div>`:''}</div><div style="font-family:'DM Serif Display',serif;font-size:1.8rem;font-weight:800;color:var(--primary);">${fmt(cSav.balance)}</div></div>${cSav.targetAmount?`<div class="progress-bar" style="margin-top:10px;"><div class="progress-fill" style="width:${Math.min(cSav.balance/cSav.targetAmount*100,100)}%;"></div></div>`:''}<div style="margin-top:12px;"><button class="btn btn-sm btn-gold" onclick="openSavDeposit('${cSav.id}')">+ Deposit / Withdraw</button></div><div style="margin-top:12px;font-weight:700;font-size:.78rem;color:var(--muted);text-transform:uppercase;">Recent Transactions</div><div class="table-wrap" style="margin-top:6px;"><table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Balance</th><th>Method</th><th>Ref</th></tr></thead><tbody>${(cSav.transactions||[]).slice(-10).reverse().map(t=>`<tr><td>${t.date}</td><td>${t.type}</td><td class="${t.type==='deposit'?'text-success':'text-danger'}">${t.type==='deposit'?'+':'−'}${fmt(t.amount)}</td><td>${fmt(t.balance)}</td><td>${t.method||'—'}</td><td>${t.ref||'—'}</td></tr>`).join('')}</tbody></table></div></div>`:`<div class="empty-state"><div class="icon">💰</div><p>No savings account yet</p><button class="btn btn-primary" style="margin-top:10px;" onclick="prefillSavings('${c.id}')">Open Savings Account</button></div>`}</div>
+  <div id="ptab-sales" class="ptab-content">${(c.sales||[]).length?`<div class="flex-row" style="justify-content:space-between;margin-bottom:10px;font-size:.85rem;"><span>Total Revenue: <strong>${fmt(totalSales)}</strong></span><span>${(c.sales||[]).length} transactions</span></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th>Method</th></tr></thead><tbody>${[...(c.sales||[])].reverse().map(s=>`<tr><td>${s.date||'—'}</td><td>${s.product}</td><td>${s.qty}</td><td>${fmt(s.price)}</td><td>${fmt(s.total)}</td><td>${s.method||'cash'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty-state"><div class="icon">🛒</div><p>No sales recorded yet</p></div>'}</div>`;
+  openModal('modalProfile');
+}
+function switchPtab(el,target){el.closest('.modal-body,.card').querySelectorAll('.ptab').forEach(t=>t.classList.remove('active'));el.closest('.modal-body,.card').querySelectorAll('.ptab-content').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.getElementById(target)?.classList.add('active');}
+function renderLoans(){
+  const active=loans.filter(l=>!l.repaid);const totalPort=active.reduce((s,l)=>s+(l.amount-l.repaidAmount),0);const totalDisbursed=loans.reduce((s,l)=>s+l.amount,0);const totalRepaid=loans.reduce((s,l)=>s+l.repaidAmount,0);const par30=calcPAR(30);
+  gid('loanKpis').innerHTML=`<div class="kpi gold"><div class="kpi-label">Disbursed</div><div class="kpi-value" style="font-size:1.4rem;">${fmt(totalDisbursed)}</div><div class="kpi-sub">${loans.length} loans</div></div><div class="kpi green"><div class="kpi-label">Recovered</div><div class="kpi-value" style="font-size:1.4rem;">${fmt(totalRepaid)}</div><div class="kpi-sub">${totalDisbursed>0?(totalRepaid/totalDisbursed*100).toFixed(1):'0'}% recovery</div></div><div class="kpi blue"><div class="kpi-label">Outstanding</div><div class="kpi-value" style="font-size:1.4rem;">${fmt(totalPort)}</div><div class="kpi-sub">${active.length} active loans</div></div><div class="kpi ${parseFloat(par30.pct)>5?'red':'green'}"><div class="kpi-label">PAR30</div><div class="kpi-value">${par30.pct}%</div><div class="kpi-sub">${fmt(par30.amount)} at risk</div></div>`;
+  let filtered=[...loans];if(loanFilter==='active')filtered=filtered.filter(l=>!l.repaid);else if(loanFilter==='overdue')filtered=filtered.filter(l=>!l.repaid&&getDPD(l)>0);else if(loanFilter==='repaid')filtered=filtered.filter(l=>l.repaid);filtered.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  if(!filtered.length){gid('loanList').innerHTML='<div class="empty-state"><div class="icon">💳</div><p>No loans match this filter</p></div>';return;}
+  gid('loanList').innerHTML=`<div class="table-wrap"><table><thead><tr><th>Loan ID</th><th>Client</th><th>Amount</th><th>Rate</th><th>Repayable</th><th>Repaid</th><th>Remaining</th><th>DPD</th><th>Status</th><th>Due Date</th><th>Actions</th></tr></thead><tbody>${filtered.map(l=>{const c=clients.find(x=>x.id===l.clientId);const remaining=l.amount-l.repaidAmount;const dpd=getDPD(l);return`<tr><td style="font-family:monospace;font-size:.78rem;">${l.id}</td><td><span onclick="openProfile('${l.clientId}')" style="cursor:pointer;color:var(--primary);font-weight:600;">${c?.name||'?'}</span></td><td>${fmt(l.amount)}</td><td>${l.interestRate}%</td><td>${fmt(l.totalRepayable)}</td><td class="text-success">${fmt(l.repaidAmount)}</td><td class="${remaining>0?'text-danger':'text-success'}">${fmt(remaining)}</td><td class="${dpd>90?'text-danger font-bold':dpd>30?'text-warning':''}">${dpd>0?dpd+'d':'—'}</td><td>${l.repaid?'<span class="badge badge-paid">Repaid</span>':dpd>0?`<span class="badge badge-overdue">PAR${dpd>90?90:dpd>60?60:dpd>30?30:1}</span>`:'<span class="badge badge-active">Active</span>'}</td><td style="font-size:.8rem;">${l.dueDate}</td><td>${!l.repaid?`<button class="btn btn-xs btn-success" onclick="openPaymentModal('${l.id}',null)">Pay</button>`:''} <button class="btn btn-xs btn-outline" onclick="openProfile('${l.clientId}')">View</button></td></tr>`;}).join('')}</tbody></table></div>`;
+}
+function renderSavings(){
+  if(!savings.length){gid('savingsList').innerHTML='<div class="empty-state"><div class="icon">💰</div><p>No savings accounts yet</p></div>';}
+  else gid('savingsList').innerHTML=savings.map(s=>{const c=clients.find(x=>x.id===s.clientId);const progress=s.targetAmount?Math.min(s.balance/s.targetAmount*100,100):null;return`<div style="border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;"><div class="flex-row" style="justify-content:space-between;"><div><div style="font-weight:700;">${c?.name||'?'} <span style="font-size:.72rem;color:var(--muted);">${s.id}</span></div><div style="font-size:.75rem;color:var(--muted);">${s.type.charAt(0).toUpperCase()+s.type.slice(1)} · ${s.interestRate}%/mo</div>${s.targetAmount?`<div style="font-size:.75rem;">Target: ${fmt(s.targetAmount)} by ${s.targetDate}</div>`:''}</div><div style="font-family:'DM Serif Display',serif;font-size:1.4rem;font-weight:800;color:var(--primary);">${fmt(s.balance)}</div></div>${progress!==null?`<div class="progress-bar" style="margin:8px 0;"><div class="progress-fill" style="width:${progress}%;"></div></div><div style="font-size:.72rem;color:var(--muted);">${progress.toFixed(0)}% of target</div>`:''}<div style="margin-top:8px;"><button class="btn btn-xs btn-gold" onclick="openSavDeposit('${s.id}')">+ Deposit / Withdraw</button> <button class="btn btn-xs btn-outline" onclick="openProfile('${s.clientId}')">View Profile</button></div></div>`;}).join('');
+  if(!susuGroups.length){gid('susuList').innerHTML='<div class="empty-state"><div class="icon">🔄</div><p>No susu groups yet</p></div>';}
+  else gid('susuList').innerHTML=susuGroups.map(g=>{const memberNames=g.members.map(id=>clients.find(c=>c.id===id)?.name||'?');const totalContribs=(g.contributions||[]).reduce((s,c)=>s+c.amount,0);const totalPayouts=(g.payouts||[]).reduce((s,p)=>s+p.amount,0);return`<div class="susu-card"><div class="flex-row" style="justify-content:space-between;margin-bottom:8px;"><div style="font-weight:700;">${g.name}</div><span class="badge badge-active">${g.freq}</span></div><div style="font-size:.78rem;color:var(--muted);">Members: ${memberNames.join(', ')}</div><div style="font-size:.78rem;margin-top:4px;">Contribution: <strong>${fmt(g.contribAmount)}</strong>/person · Payout: <strong>${fmt(g.contribAmount*g.members.length)}</strong>/turn</div><div style="font-size:.78rem;">Total collected: ${fmt(totalContribs)} · Total paid out: ${fmt(totalPayouts)}</div><div style="margin-top:10px;display:flex;gap:8px;"><button class="btn btn-xs btn-gold" onclick="openSusuContrib('${g.id}')">+ Record Contribution</button><button class="btn btn-xs btn-outline" onclick="showSusuDetail('${g.id}')">View Details</button></div></div>`;}).join('');
+}
+function renderStock(){
+  const q=(gid('searchStock')?.value||'').toLowerCase();const filtered=products.filter(p=>p.name.toLowerCase().includes(q)||(p.cat||'').toLowerCase().includes(q));
+  const lowStock=products.filter(p=>p.stock<=p.minStock);gid('stockAlerts').innerHTML=lowStock.map(p=>`<div class="alert-item alert-warning">⚠️ Low stock: <strong>${p.name}</strong> — only ${p.stock} units left (min: ${p.minStock})</div>`).join('');
+  gid('stockTable').innerHTML=filtered.map(p=>{const isLow=p.stock<=p.minStock;const margin=p.cost>0?((p.price-p.cost)/p.price*100).toFixed(0):'-';return`<tr style="${isLow?'background:#FFFBEB':''}"><td style="font-weight:600;">${p.name} ${isLow?'⚠️':''}</td><td><span class="tag">${p.cat||'General'}</span></td><td>${fmt(p.price)} ${p.cost?`<span style="font-size:.7rem;color:var(--muted);">(cost ${fmt(p.cost)}, ${margin}% margin)</span>`:''}</td><td class="${isLow?'text-danger font-bold':''}">${p.stock}</td><td>${p.minStock}</td><td>${fmt(p.stock*p.price)}</td><td><button class="btn btn-xs btn-outline" onclick="restockProduct('${p.id}')">+ Restock</button> <button class="btn btn-xs btn-outline" onclick="editProduct('${p.id}')">✏️</button></td></tr>`;}).join('');
+}
+function showReport(type){
+  const el=gid('reportOutput');
+  if(type==='sales'){let rows=[];clients.forEach(c=>(c.sales||[]).forEach(s=>rows.push({...s,client:c.name})));rows.sort((a,b)=>new Date(b.date)-new Date(a.date));const total=rows.reduce((s,r)=>s+r.total,0);el.innerHTML=`<div class="flex-row" style="margin-bottom:12px;"><div class="kpi" style="padding:10px 16px;"><div class="kpi-label">Total Revenue</div><div class="kpi-value" style="font-size:1.3rem;">${fmt(total)}</div></div><div class="kpi" style="padding:10px 16px;"><div class="kpi-label">Transactions</div><div class="kpi-value" style="font-size:1.3rem;">${rows.length}</div></div></div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th>Method</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.date||'—'}</td><td>${r.client}</td><td>${r.product}</td><td>${r.qty}</td><td>${fmt(r.price)}</td><td>${fmt(r.total)}</td><td>${r.method||'cash'}</td></tr>`).join('')}</tbody></table></div>`;}
+  else if(type==='loans')el.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Loan ID</th><th>Client</th><th>Amount</th><th>Rate</th><th>Total Repayable</th><th>Repaid</th><th>Outstanding</th><th>DPD</th><th>Guarantor</th><th>Collateral</th><th>Status</th></tr></thead><tbody>${loans.map(l=>{const c=clients.find(x=>x.id===l.clientId);const dpd=getDPD(l);return`<tr><td>${l.id}</td><td>${c?.name}</td><td>${fmt(l.amount)}</td><td>${l.interestRate}%</td><td>${fmt(l.totalRepayable)}</td><td class="text-success">${fmt(l.repaidAmount)}</td><td class="text-danger">${fmt(l.amount-l.repaidAmount)}</td><td class="${dpd>0?'text-danger':''}">${dpd||'—'}</td><td>${l.guarName||'—'}</td><td>${l.collateral||'—'}</td><td>${l.repaid?'Repaid':dpd>0?dpd+'d DPD':'Active'}</td></tr>`;}).join('')}</tbody></table></div>`;
+  else if(type==='credit')el.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Client</th><th>Score</th><th>Risk</th><th>Phone ✅</th><th>ID ✅</th><th>Rec. Limit</th><th>Outstanding</th><th>Ghana Card</th><th>MoMo</th></tr></thead><tbody>${clients.map(c=>{const{score,risk,recommendedLimit}=creditScore(c);const out=loans.filter(l=>l.clientId===c.id&&!l.repaid).reduce((s,l)=>s+(l.amount-l.repaidAmount),0);return`<tr><td>${c.name} ${c.blacklisted?'🚫':''}</td><td><strong>${score}</strong></td><td>${risk}</td><td>${c.phoneVerified?'✅':'❌'}</td><td>${c.identityVerified?'✅':'❌'}</td><td>${fmt(recommendedLimit)}</td><td class="${out>0?'text-danger':''}">${fmt(out)}</td><td>${c.ghanaCard||'—'}</td><td>${c.momoProvider||'—'}</td></tr>`;}).join('')}</tbody></table></div>`;
+  else if(type==='par'){const p0=calcPAR(0),p30=calcPAR(30),p60=calcPAR(60),p90=calcPAR(90);el.innerHTML=`<div class="grid-4" style="margin-bottom:16px;"><div class="kpi"><div class="kpi-label">Total Portfolio</div><div class="kpi-value" style="font-size:1.2rem;">${fmt(p0.portfolio)}</div></div><div class="kpi ${parseFloat(p0.pct)>0?'red':'green'}"><div class="kpi-label">PAR1</div><div class="kpi-value">${p0.pct}%</div><div class="kpi-sub">${fmt(p0.amount)}</div></div><div class="kpi ${parseFloat(p30.pct)>5?'red':'green'}"><div class="kpi-label">PAR30</div><div class="kpi-value">${p30.pct}%</div><div class="kpi-sub">${fmt(p30.amount)}</div></div><div class="kpi ${parseFloat(p90.pct)>0?'red':'green'}"><div class="kpi-label">PAR90</div><div class="kpi-value">${p90.pct}%</div><div class="kpi-sub">${fmt(p90.amount)}</div></div></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>Loan</th><th>Principal</th><th>Outstanding</th><th>DPD</th><th>PAR Category</th></tr></thead><tbody>${loans.filter(l=>!l.repaid&&getDPD(l)>0).map(l=>{const c=clients.find(x=>x.id===l.clientId);const dpd=getDPD(l);return`<tr><td>${c?.name}</td><td>${l.id}</td><td>${fmt(l.amount)}</td><td class="text-danger">${fmt(l.amount-l.repaidAmount)}</td><td class="text-danger font-bold">${dpd}d</td><td>${dpd>90?'PAR90 🚨':dpd>60?'PAR60 🔴':dpd>30?'PAR30 🟠':'PAR1 🟡'}</td></tr>`;}).join('')||'<tr><td colspan="6" class="text-center text-muted">✅ No overdue loans</td></tr>'}</tbody></table></div>`;}
+  else if(type==='kyc')el.innerHTML=`<div class="table-wrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Ghana Card</th><th>DOB</th><th>Gender</th><th>Digital Address</th><th>MoMo</th><th>NOK Name</th><th>NOK Phone</th><th>Phone ✅</th><th>ID ✅</th></tr></thead><tbody>${clients.map(c=>`<tr><td>${c.name}</td><td>${c.phone}</td><td>${c.ghanaCard||'—'}</td><td>${c.dob||'—'}</td><td>${c.gender||'—'}</td><td>${c.digitalAddress||'—'}</td><td>${c.momoProvider?c.momoProvider+' '+c.momoNum:'—'}</td><td>${c.nokName||'—'}</td><td>${c.nokPhone||'—'}</td><td>${c.phoneVerified?'✅':'❌'}</td><td>${c.identityVerified?'✅':'❌'}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function saveClient(){const name=gid('cName').value.trim(),phone=gid('cPhone').value.trim(),location=gid('cLocation').value.trim();if(!name||!phone||!location){gid('clientFormError').textContent='Name, phone and location are required.';return;}const editId=gid('clientEditId').value;const data={name,phone,phone2:gid('cPhone2').value.trim(),dob:gid('cDob').value,gender:gid('cGender').value,ghanaCard:gid('cGhanaCard').value.trim(),location,digitalAddress:gid('cDigitalAddr').value.trim(),bizName:gid('cBizName').value.trim(),bizType:gid('cBizType').value,bizReg:gid('cBizReg').value.trim(),momoProvider:gid('cMomoProvider').value,momoNum:gid('cMomoNum').value.trim(),nokName:gid('cNokName').value.trim(),nokPhone:gid('cNokPhone').value.trim(),nokRel:gid('cNokRel').value};if(editId){const c=clients.find(x=>x.id===editId);if(c)Object.assign(c,data);}else clients.push({id:genId('C'),...data,phoneVerified:false,phoneVerifiedDate:null,identityVerified:false,identityVerifiedDate:null,blacklisted:false,watchlist:false,blacklistReason:'',joinedDate:today(),sales:[],balance:0,creditLimit:500});save();closeModal('modalClient');renderAll();}
+function editClient(id){const c=clients.find(x=>x.id===id);if(!c)return;gid('clientEditId').value=id;gid('modalClientTitle').textContent='✏️ Edit Client — '+c.name;gid('cName').value=c.name;gid('cPhone').value=c.phone;gid('cPhone2').value=c.phone2||'';gid('cDob').value=c.dob||'';gid('cGender').value=c.gender||'';gid('cGhanaCard').value=c.ghanaCard||'';gid('cLocation').value=c.location||'';gid('cDigitalAddr').value=c.digitalAddress||'';gid('cBizName').value=c.bizName||'';gid('cBizType').value=c.bizType||'General Trade';gid('cBizReg').value=c.bizReg||'';gid('cMomoProvider').value=c.momoProvider||'';gid('cMomoNum').value=c.momoNum||'';gid('cNokName').value=c.nokName||'';gid('cNokPhone').value=c.nokPhone||'';gid('cNokRel').value=c.nokRel||'Spouse';closeModal('modalProfile');openModal('modalClient');}
+function calcLoan(){const amt=parseFloat(gid('lAmount')?.value)||0,rate=parseFloat(gid('lRate')?.value)||0,tenure=parseInt(gid('lTenure')?.value)||0;if(!amt||!tenure){gid('loanCalcSummary').style.display='none';return;}const interest=amt*(rate/100)*tenure,total=amt+interest,install=total/tenure;gid('lSumInterest').textContent=fmt(interest);gid('lSumTotal').textContent=fmt(total);gid('lSumInstall').textContent=fmt(install)+' / '+gid('lFreq').value;gid('loanCalcSummary').style.display='block';}
+function updateLoanLimit(){const id=gid('lClient').value;if(!id){gid('lClientInfo').textContent='';return;}const c=clients.find(x=>x.id===id);if(!c)return;const{score,risk,recommendedLimit}=creditScore(c);const outstanding=loans.filter(l=>l.clientId===id&&!l.repaid).reduce((s,l)=>s+(l.amount-l.repaidAmount),0);const available=Math.max(recommendedLimit-outstanding,0);gid('lClientInfo').innerHTML=`Credit Score: <strong>${score}</strong> (${risk} Risk) · Recommended Limit: <strong>${fmt(recommendedLimit)}</strong> · Available: <strong style="color:${available>0?'var(--success)':'var(--danger)'};">${fmt(available)}</strong>${c.blacklisted?' <span class="badge badge-black" style="font-size:.7rem;">🚫 BLACKLISTED</span>':''}`;}
+function prefillLoan(clientId){closeModal('modalProfile');populateLoanClients();gid('lClient').value=clientId;gid('lDate').value=today();updateLoanLimit();calcLoan();openModal('modalLoan');}
+function saveLoan(){const clientId=gid('lClient').value,amount=parseFloat(gid('lAmount').value),rate=parseFloat(gid('lRate').value)||0,tenure=parseInt(gid('lTenure').value);if(!clientId||!amount||!tenure){gid('loanFormError').textContent='Client, amount and tenure are required.';return;}const c=clients.find(x=>x.id===clientId);if(c?.blacklisted&&!confirm('⚠️ This client is blacklisted. Proceed?'))return;const loan=makeLoan({clientId,amount,interestRate:rate,tenure,freq:gid('lFreq').value,purpose:gid('lPurpose').value,guarName:gid('lGuarName').value,guarPhone:gid('lGuarPhone').value,guarRel:gid('lGuarRel').value,collateral:gid('lCollateral').value,collateralVal:parseFloat(gid('lCollateralVal').value)||0,disbDate:gid('lDate').value||today(),payMethod:gid('lPayMethod').value});loans.push(loan);save();closeModal('modalLoan');renderAll();alert(`✅ Loan of ${fmt(amount)} approved for ${c?.name}. Total repayable: ${fmt(loan.totalRepayable)} in ${tenure} ${loan.freq} installments of ${fmt(loan.installmentAmount)}.`);}
+function openPaymentModal(loanId,instId){const loan=loans.find(l=>l.id===loanId);if(!loan)return;const client=clients.find(c=>c.id===loan.clientId);const remaining=loan.amount-loan.repaidAmount;let nextInst=instId?loan.installments?.find(i=>i.id===instId):loan.installments?.find(i=>!i.paid);gid('payLoanId').value=loanId;gid('payInstId').value=instId||(nextInst?.id||'');gid('payDate').value=today();gid('payAmount').value=nextInst?nextInst.amount.toFixed(2):remaining.toFixed(2);const dpd=getDPD(loan);gid('paymentSummary').innerHTML=`<div><strong>${client?.name}</strong> — Loan ${loanId}</div><div>Total remaining: <strong>${fmt(remaining)}</strong> ${dpd>0?`<span class="badge badge-overdue">${dpd} DPD</span>`:''}</div>${nextInst?`<div>This installment due: <strong>${nextInst.dueDate}</strong> — ${fmt(nextInst.amount)}</div>`:''}`;openModal('modalPayment');}
+function savePayment(){const loanId=gid('payLoanId').value,instId=parseInt(gid('payInstId').value),amount=parseFloat(gid('payAmount').value),date=gid('payDate').value||today(),method=gid('payMethod').value,ref=gid('payRef').value;if(!amount||amount<=0){alert('Enter a valid amount');return;}const loan=loans.find(l=>l.id===loanId);if(!loan)return;loan.repaidAmount=parseFloat((loan.repaidAmount+amount).toFixed(2));if(instId&&loan.installments){const inst=loan.installments.find(i=>i.id===instId);if(inst){inst.paid=true;inst.paidDate=date;inst.payMethod=method;inst.ref=ref;inst.paidOnTime=new Date(date)<=new Date(new Date(inst.dueDate).getTime()+(loan.gracePeriodDays||3)*86400000);}}if(loan.repaidAmount>=loan.totalRepayable)loan.repaid=true;save();closeModal('modalPayment');renderAll();alert(`✅ Payment of ${fmt(amount)} recorded via ${method}${ref?' (ref: '+ref+')':''}.`);}
+function saveSavingsAccount(){const clientId=gid('savClient').value,type=gid('savType').value,deposit=parseFloat(gid('savDeposit').value)||0,method=gid('savDepositMethod')?.value||'cash';if(!clientId){alert('Select a client');return;}const acc={id:genId('SAV'),clientId,type,balance:deposit,targetAmount:type==='target'?parseFloat(gid('savTarget')?.value)||null:null,targetDate:type==='target'?gid('savTargetDate')?.value||null:null,interestRate:type==='fixed'?2.5:1.5,transactions:deposit>0?[{id:genId('T'),date:today(),type:'deposit',amount:deposit,balance:deposit,ref:'Opening deposit',method}]:[],createdAt:new Date().toISOString()};savings.push(acc);save();closeModal('modalSavings');renderAll();alert(`✅ Savings account opened for ${clients.find(c=>c.id===clientId)?.name}.`);}
+function openSavDeposit(accId){const acc=savings.find(s=>s.id===accId);if(!acc)return;const c=clients.find(x=>x.id===acc.clientId);gid('savDepositAccId').value=accId;gid('savDepositInfo').innerHTML=`<strong>${c?.name}</strong> — ${acc.type} savings<br>Current balance: <strong>${fmt(acc.balance)}</strong>`;gid('savDepositAmount').value='';openModal('modalSavDeposit');}
+function prefillSavings(clientId){closeModal('modalProfile');populateSavingsClients();gid('savClient').value=clientId;openModal('modalSavings');}
+function saveSavingsTransaction(){const accId=gid('savDepositAccId').value,type=gid('savDepositType').value,amount=parseFloat(gid('savDepositAmount').value),method=gid('savDepositMethod2').value,ref=gid('savDepositRef').value;if(!amount||amount<=0){alert('Enter a valid amount');return;}const acc=savings.find(s=>s.id===accId);if(!acc)return;if(type==='withdrawal'&&amount>acc.balance){alert('Insufficient balance');return;}acc.balance=parseFloat((type==='deposit'?acc.balance+amount:acc.balance-amount).toFixed(2));acc.transactions.push({id:genId('T'),date:today(),type,amount,balance:acc.balance,ref,method});save();closeModal('modalSavDeposit');renderAll();}
+function toggleSavingsType(){gid('targetFields').style.display=gid('savType').value==='target'?'block':'none';}
+function saveSusuGroup(){const name=gid('susuName').value.trim(),amt=parseFloat(gid('susuAmt').value)||0,freq=gid('susuFreq').value,start=gid('susuStart').value,members=[...document.querySelectorAll('#susuMemberPicker .pill.active')].map(p=>p.dataset.id);if(!name||!amt||members.length<2){alert('Name, amount, and at least 2 members are required');return;}susuGroups.push({id:genId('SG'),name,members,contribAmount:amt,freq,startDate:start||today(),payoutOrder:[...members],currentRound:0,contributions:[],payouts:[]});save();closeModal('modalSusu');renderAll();}
+function openSusuContrib(groupId){const g=susuGroups.find(x=>x.id===groupId);if(!g)return;gid('scGroupId').value=groupId;gid('scAmount').value=g.contribAmount;gid('scDate').value=today();gid('scMember').innerHTML='<option value="">-- Select member --</option>'+g.members.map(id=>{const c=clients.find(x=>x.id===id);return`<option value="${id}">${c?.name||id}</option>`;}).join('');gid('scPayout').innerHTML='<option value="">No payout this round</option>'+g.members.map(id=>{const c=clients.find(x=>x.id===id);return`<option value="${id}">${c?.name||id} receives ${fmt(g.contribAmount*g.members.length)}</option>`;}).join('');openModal('modalSusuContrib');}
+function saveSusuContrib(){const groupId=gid('scGroupId').value,memberId=gid('scMember').value,amount=parseFloat(gid('scAmount').value)||0,date=gid('scDate').value,method=gid('scMethod').value,payoutTo=gid('scPayout').value;if(!memberId||!amount){alert('Member and amount required');return;}const g=susuGroups.find(x=>x.id===groupId);if(!g)return;g.contributions.push({memberId,date,amount,method});if(payoutTo){g.payouts.push({memberId:payoutTo,date,amount:g.contribAmount*g.members.length});g.currentRound++;}save();closeModal('modalSusuContrib');renderAll();}
+function showSusuDetail(groupId){const g=susuGroups.find(x=>x.id===groupId);if(!g)return;const memberNames=g.members.map(id=>clients.find(c=>c.id===id)?.name||id);let detail=`Group: ${g.name}\nMembers: ${memberNames.join(', ')}\nContribution: ${fmt(g.contribAmount)}/${g.freq}\nPayout per turn: ${fmt(g.contribAmount*g.members.length)}\nRounds completed: ${g.currentRound}\n\nContributions:\n`;g.contributions.forEach(c=>{detail+=`  ${c.date}: ${clients.find(x=>x.id===c.memberId)?.name} paid ${fmt(c.amount)}\n`;});detail+='\nPayouts:\n';g.payouts.forEach(p=>{detail+=`  ${p.date}: ${clients.find(x=>x.id===p.memberId)?.name} received ${fmt(p.amount)}\n`;});alert(detail);}
+function saveProduct(){const name=gid('prodName').value.trim(),price=parseFloat(gid('prodPrice').value)||0;if(!name||!price){alert('Name and price required');return;}const editId=gid('prodEditId').value;const data={name,cat:gid('prodCat').value,price,cost:parseFloat(gid('prodCost').value)||0,stock:parseInt(gid('prodStock').value)||0,minStock:parseInt(gid('prodMinStock').value)||20,supplier:gid('prodSupplier').value};if(editId){const p=products.find(x=>x.id===editId);if(p)Object.assign(p,data);}else products.push({id:genId('P'),...data});save();closeModal('modalProduct');renderStock();}
+function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;gid('prodEditId').value=id;gid('modalProductTitle').textContent='✏️ Edit Product';gid('prodName').value=p.name;gid('prodCat').value=p.cat||'Food & Beverages';gid('prodPrice').value=p.price;gid('prodCost').value=p.cost||'';gid('prodStock').value=p.stock;gid('prodMinStock').value=p.minStock||20;gid('prodSupplier').value=p.supplier||'';openModal('modalProduct');}
+function restockProduct(id){const p=products.find(x=>x.id===id);if(!p)return;const add=parseInt(prompt(`Add stock for "${p.name}" (current: ${p.stock} units):`,'50'));if(add>0){p.stock+=add;save();renderStock();}}
+function openSaleModal(clientId){const c=clients.find(x=>x.id===clientId);if(!c)return;gid('saleClientId').value=clientId;gid('saleClientName').value=c.name;gid('saleProduct').innerHTML='<option value="">-- Select product --</option>'+products.map(p=>`<option value="${p.id}" data-price="${p.price}">${p.name} (₵${p.price})</option>`).join('');gid('salePrice').value='';gid('saleQty').value='1';gid('saleTotal').value='';openModal('modalSale');}
+function fillSalePrice(){const sel=gid('saleProduct');const opt=sel.options[sel.selectedIndex];if(opt&&opt.dataset.price){gid('salePrice').value=opt.dataset.price;calcSaleTotal();}}
+function calcSaleTotal(){gid('saleTotal').value=((parseFloat(gid('salePrice').value)||0)*(parseInt(gid('saleQty').value)||0)).toFixed(2);}
+function saveSale(){const clientId=gid('saleClientId').value,productId=gid('saleProduct').value,price=parseFloat(gid('salePrice').value)||0,qty=parseInt(gid('saleQty').value)||1,method=gid('saleMethod').value;if(!price||!qty){alert('Price and quantity required');return;}const c=clients.find(x=>x.id===clientId);const p=products.find(x=>x.id===productId);if(!c)return;const total=price*qty;if(!c.sales)c.sales=[];c.sales.push({id:genId('SL'),product:p?.name||'Manual entry',price,qty,total,method,date:today()});c.balance=(c.balance||0)+total;if(p&&p.stock>=qty)p.stock-=qty;save();closeModal('modalSale');closeModal('modalProfile');if(currentProfileId===clientId)openProfile(clientId);renderAll();}
+function openPhoneVerify(clientId){const c=clients.find(x=>x.id===clientId);if(!c)return;const otp=Math.floor(100000+Math.random()*900000);alert(`📱 SIMULATION\nOTP ${otp} sent to ${c.phone}\n(In production: Twilio/Hubtel SMS API)`);const entered=prompt('Enter the 6-digit OTP:');if(entered===String(otp)){c.phoneVerified=true;c.phoneVerifiedDate=today();save();renderAll();alert('✅ Phone number verified!');if(currentProfileId===clientId){closeModal('modalProfile');openProfile(clientId);}}else if(entered!==null)alert('❌ Invalid OTP.');}
+function doIdentityVerify(clientId){const c=clients.find(x=>x.id===clientId);if(!c)return;const methods=['Ghana Card Scan','Voter ID Check','Security Questions','Biometric (fingerprint)'];const method=prompt(`Select verification method:\n${methods.map((m,i)=>`${i+1}. ${m}`).join('\n')}\n\nEnter number:`,'1');const methodName=methods[parseInt(method)-1]||'Manual Check';if(confirm(`Confirm identity verified for ${c.name} using: ${methodName}?`)){c.identityVerified=true;c.identityVerifiedDate=today();save();renderAll();alert(`✅ Identity verified via ${methodName}`);if(currentProfileId===clientId){closeModal('modalProfile');openProfile(clientId);}}}
+function openBlacklist(clientId){gid('blClientId').value=clientId;gid('blReason').value=clients.find(c=>c.id===clientId)?.blacklistReason||'';openModal('modalBlacklist');}
+function saveBlacklist(){const clientId=gid('blClientId').value,action=gid('blAction').value,reason=gid('blReason').value.trim();const c=clients.find(x=>x.id===clientId);if(!c)return;if(action==='blacklist'){c.blacklisted=true;c.watchlist=false;c.blacklistReason=reason;}else if(action==='watchlist'){c.watchlist=true;c.blacklisted=false;c.blacklistReason=reason;}else{c.blacklisted=false;c.watchlist=false;c.blacklistReason='';}save();closeModal('modalBlacklist');renderAll();if(currentProfileId===clientId){closeModal('modalProfile');openProfile(clientId);}}
+function printClientReport(){const c=clients.find(x=>x.id===currentProfileId);if(!c)return;const{score,risk,recommendedLimit}=creditScore(c);const cLoans=loans.filter(l=>l.clientId===c.id);const cSav=savings.find(s=>s.clientId===c.id);const totalSales=(c.sales||[]).reduce((s,i)=>s+i.total,0);const outstanding=cLoans.filter(l=>!l.repaid).reduce((s,l)=>s+(l.amount-l.repaidAmount),0);const html=`<div style="font-family:sans-serif;padding:30px;max-width:800px;margin:0 auto;"><h1 style="border-bottom:3px solid #1B4332;padding-bottom:10px;">Makola Trade PRO — Client Report</h1><h2>${c.name}</h2><p>Generated: ${new Date().toLocaleString()} &nbsp; ID: ${c.id}</p><hr><h3>KYC Information</h3><table border="0" style="width:100%;font-size:13px;"><tr><td><b>Phone:</b> ${c.phone} ${c.phoneVerified?'(Verified)':'(Not Verified)'}</td><td><b>Ghana Card:</b> ${c.ghanaCard||'—'}</td></tr><tr><td><b>DOB:</b> ${c.dob||'—'}</td><td><b>Digital Address:</b> ${c.digitalAddress||'—'}</td></tr><tr><td><b>Location:</b> ${c.location}</td><td><b>Business:</b> ${c.bizName||'—'} (${c.bizType})</td></tr><tr><td><b>MoMo:</b> ${c.momoProvider||'—'} ${c.momoNum||''}</td><td><b>ID Verified:</b> ${c.identityVerified?'Yes — '+c.identityVerifiedDate:'No'}</td></tr><tr><td><b>Next of Kin:</b> ${c.nokName||'—'} (${c.nokRel||'—'})</td><td><b>NOK Phone:</b> ${c.nokPhone||'—'}</td></tr></table><h3>Credit Summary</h3><p>Credit Score: <b>${score}</b> | Risk: <b>${risk}</b> | Recommended Limit: <b>${fmt(recommendedLimit)}</b></p><h3>Financial Summary</h3><p>Total Revenue: <b>${fmt(totalSales)}</b> | Outstanding: <b>${fmt(outstanding)}</b> | Savings: <b>${fmt(cSav?.balance||0)}</b></p><h3>Loan History</h3><table border="1" style="width:100%;font-size:12px;border-collapse:collapse;"><tr><th>ID</th><th>Amount</th><th>Rate</th><th>Repayable</th><th>Repaid</th><th>Remaining</th><th>DPD</th><th>Status</th></tr>${cLoans.map(l=>`<tr><td>${l.id}</td><td>${fmt(l.amount)}</td><td>${l.interestRate}%</td><td>${fmt(l.totalRepayable)}</td><td>${fmt(l.repaidAmount)}</td><td>${fmt(l.amount-l.repaidAmount)}</td><td>${getDPD(l)||'—'}</td><td>${l.repaid?'Repaid':getDPD(l)>0?getDPD(l)+'d DPD':'Active'}</td></tr>`).join('')||'<tr><td colspan="8">No loans</td></tr>'}</table><p style="margin-top:30px;font-size:11px;color:#888;">Confidential — Makola Trade PRO · ${new Date().toLocaleDateString()}</p></div>`;const w=window.open('','_blank');w.document.write(html);w.document.close();w.print();}
+function printLoans(){const rows=loans.map(l=>{const c=clients.find(x=>x.id===l.clientId);const dpd=getDPD(l);return`<tr><td>${l.id}</td><td>${c?.name}</td><td>${fmt(l.amount)}</td><td>${l.interestRate}%</td><td>${fmt(l.totalRepayable)}</td><td>${fmt(l.repaidAmount)}</td><td>${fmt(l.amount-l.repaidAmount)}</td><td>${dpd||'—'}</td><td>${l.guarName||'—'}</td><td>${l.repaid?'Repaid':dpd>0?dpd+'d DPD':'Active'}</td></tr>`;}).join('');const w=window.open('','_blank');w.document.write(`<html><body><h2>Loan Portfolio — Makola Trade PRO</h2><p>${new Date().toLocaleString()}</p><table border="1" style="border-collapse:collapse;font-size:12px;width:100%;"><tr><th>ID</th><th>Client</th><th>Amount</th><th>Rate</th><th>Repayable</th><th>Repaid</th><th>Remaining</th><th>DPD</th><th>Guarantor</th><th>Status</th></tr>${rows}</table></body></html>`);w.document.close();w.print();}
+function printInventory(){const rows=products.map(p=>`<tr><td>${p.name}</td><td>${p.cat||'—'}</td><td>${fmt(p.price)}</td><td>${fmt(p.cost||0)}</td><td>${p.stock}</td><td>${p.minStock}</td><td>${fmt(p.stock*p.price)}</td><td>${p.supplier||'—'}</td></tr>`).join('');const totalVal=products.reduce((s,p)=>s+p.stock*p.price,0);const w=window.open('','_blank');w.document.write(`<html><body><h2>Inventory Report — Makola Trade PRO</h2><p>${new Date().toLocaleString()} · Total Value: ${fmt(totalVal)}</p><table border="1" style="border-collapse:collapse;font-size:12px;width:100%;"><tr><th>Product</th><th>Category</th><th>Price</th><th>Cost</th><th>Stock</th><th>Min</th><th>Value</th><th>Supplier</th></tr>${rows}</table></body></html>`);w.document.close();w.print();}
+function exportCSV(){let csv='Name,Phone,Ghana Card,DOB,Gender,Location,Business,MoMo Provider,Phone Verified,ID Verified,Credit Score,Risk,Rec. Limit,Revenue,Outstanding,Savings,Blacklisted\n';clients.forEach(c=>{const{score,risk,recommendedLimit}=creditScore(c);const rev=(c.sales||[]).reduce((s,i)=>s+i.total,0);const out=loans.filter(l=>l.clientId===c.id&&!l.repaid).reduce((s,l)=>s+(l.amount-l.repaidAmount),0);const sav=savings.find(s=>s.clientId===c.id);csv+=`"${c.name}",${c.phone},"${c.ghanaCard||''}","${c.dob||''}","${c.gender||''}","${c.location}","${c.bizName||c.bizType}","${c.momoProvider||''}",${c.phoneVerified},${c.identityVerified},${score},${risk},${recommendedLimit},${rev},${out},${sav?.balance||0},${c.blacklisted}\n`;});const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=`makola_export_${today()}.csv`;a.click();}
+function openModal(id){
+  if(id==='modalLoan'){populateLoanClients();gid('lDate').value=today();calcLoan();gid('loanFormError').textContent='';gid('lClient').value='';gid('lClientInfo').textContent='';}
+  if(id==='modalSavings'){populateSavingsClients();}
+  if(id==='modalSusu'){populateSusuMembers();gid('susuStart').value=today();}
+  if(id==='modalClient'){gid('clientEditId').value='';gid('modalClientTitle').textContent='➕ Register New Client';gid('clientFormError').textContent='';['cName','cDob','cGender','cGhanaCard','cPhone','cPhone2','cLocation','cDigitalAddr','cBizName','cBizReg','cMomoNum','cNokName','cNokPhone'].forEach(f=>{const el=gid(f);if(el&&el.tagName==='INPUT')el.value='';});}
+  if(id==='modalProduct'){gid('prodEditId').value='';gid('modalProductTitle').textContent='📦 Add Product';['prodName','prodPrice','prodCost','prodStock','prodMinStock','prodSupplier'].forEach(f=>{const el=gid(f);if(el)el.value='';});}
+  const m=gid(id);if(m)m.classList.add('open');
+}
+function closeModal(id){const m=gid(id);if(m)m.classList.remove('open');}
+function setFilter(el,filterVar){el.closest('.pill-group').querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');if(filterVar==='clientFilter'){clientFilter=el.dataset.filter;renderClients();}else if(filterVar==='loanFilter'){loanFilter=el.dataset.filter;renderLoans();}}
+function populateLoanClients(){gid('lClient').innerHTML='<option value="">-- Choose client --</option>'+clients.map(c=>`<option value="${c.id}">${c.name} (${c.phone})</option>`).join('');}
+function populateSavingsClients(){gid('savClient').innerHTML='<option value="">-- Choose client --</option>'+clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');}
+function populateSusuMembers(){gid('susuMemberPicker').innerHTML=clients.map(c=>`<div class="pill" data-id="${c.id}" onclick="toggleSusuMember(this,'${c.id}')">${c.name}</div>`).join('');}
+function toggleSusuMember(el,id){el.classList.toggle('active');const count=document.querySelectorAll('#susuMemberPicker .pill.active').length;const amt=parseFloat(gid('susuAmt')?.value)||0;gid('susuMemberCount').textContent=count;gid('susuPayoutCalc').textContent=(amt*count).toFixed(2);}
+function renderAll(){renderDashboard();renderClients();renderLoans();renderSavings();renderStock();}
+document.querySelectorAll('.modal-overlay').forEach(o=>{o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');});});
+document.querySelectorAll('.nav-tab').forEach(tab=>{tab.addEventListener('click',()=>{document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));tab.classList.add('active');gid('tab-'+tab.dataset.tab)?.classList.add('active');});});
+document.addEventListener('DOMContentLoaded',()=>{load();renderAll();});
+</script>
+
+<!-- ── PWA: Install banner + Service Worker ── -->
+<div id="installBanner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1B4332;color:#fff;padding:14px 16px;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 -2px 16px rgba(0,0,0,.25);">
+  <div style="font-size:.88rem;font-weight:600;">📲 Add Makola PRO to your home screen for offline access</div>
+  <div style="display:flex;gap:8px;flex-shrink:0;">
+    <button id="installBtn" style="background:#D4A017;color:#1B4332;border:none;border-radius:20px;padding:8px 16px;font-weight:700;font-size:.82rem;cursor:pointer;">Install</button>
+    <button onclick="document.getElementById('installBanner').style.display='none'" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:20px;padding:8px 12px;font-size:.82rem;cursor:pointer;">✕</button>
+  </div>
+</div>
+
+<script>
+// Manifest blob
+const _manifest={name:"Makola Trade PRO",short_name:"Makola PRO",description:"MSME Finance Platform",start_url:"./",display:"standalone",orientation:"portrait-primary",background_color:"#F7F3EE",theme_color:"#1B4332",icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%231B4332'/%3E%3Ctext x='96' y='130' text-anchor='middle' font-size='100'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml",purpose:"any maskable"},{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%231B4332'/%3E%3Ctext x='256' y='340' text-anchor='middle' font-size='260'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E",sizes:"512x512",type:"image/svg+xml",purpose:"any maskable"}]};
+const _mb=new Blob([JSON.stringify(_manifest)],{type:'application/json'});
+document.getElementById('pwaManifest').href=URL.createObjectURL(_mb);
+document.getElementById('appleIcon').href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='30' fill='%231B4332'/%3E%3Ctext x='90' y='123' text-anchor='middle' font-size='90'%3E%F0%9F%93%A6%3C/text%3E%3C/svg%3E";
+
+// Service Worker
+if('serviceWorker' in navigator){
+  const sw=`const C='makola-v1';self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});self.addEventListener('fetch',e=>{e.respondWith(fetch(e.request).then(r=>{const cl=r.clone();caches.open(C).then(c=>c.put(e.request,cl));return r;}).catch(()=>caches.match(e.request)));});`;
+  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'}))).catch(()=>{});
+}
+
+// Android install prompt
+let _dp=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();_dp=e;document.getElementById('installBanner').style.display='flex';});
+document.getElementById('installBtn')?.addEventListener('click',async()=>{if(_dp){_dp.prompt();await _dp.userChoice;_dp=null;document.getElementById('installBanner').style.display='none';}});
+window.addEventListener('appinstalled',()=>{document.getElementById('installBanner').style.display='none';});
+
+// iOS Safari hint
+const _ios=/iphone|ipad|ipod/i.test(navigator.userAgent),_sa=window.navigator.standalone===true,_dis=sessionStorage.getItem('iosDis');
+if(_ios&&!_sa&&!_dis){
+  const d=document.createElement('div');
+  d.innerHTML=`<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#1B4332;color:#fff;padding:14px 16px;box-shadow:0 -2px 16px rgba(0,0,0,.3);"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div style="font-size:.85rem;line-height:1.6;"><div style="font-weight:700;margin-bottom:4px;">📲 Install on iPhone / iPad</div><div>Tap <strong style="background:rgba(255,255,255,.2);padding:2px 7px;border-radius:5px;">Share ↑</strong> then <strong style="background:rgba(255,255,255,.2);padding:2px 7px;border-radius:5px;">Add to Home Screen</strong></div></div><button onclick="this.closest('div[style]').remove();sessionStorage.setItem('iosDis','1')" style="background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:1rem;cursor:pointer;flex-shrink:0;">✕</button></div><div style="text-align:center;margin-top:6px;font-size:1.1rem;">▼</div></div>`;
+  document.body.appendChild(d);
+}
+</script>
+</body>
+</html>

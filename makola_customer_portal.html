@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1B5E3B">
+<title>Makola — My Business</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #1B5E3B; --green2: #2E7D52; --green3: #E8F5E9;
+  --gold: #F9A825; --gold2: #FFF8E1;
+  --red: #E53935; --red2: #FFEBEE;
+  --blue: #1565C0; --blue2: #E3F2FD;
+  --bg: #F4F1EC; --white: #FFFFFF;
+  --text: #1A1A1A; --muted: #7B7165;
+  --border: #E0D9CF;
+  --r: 20px; --r2: 32px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.08);
+  --shadow2: 0 8px 32px rgba(0,0,0,0.14);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); font-size: 16px; min-height: 100vh; }
+
+/* ── LOGIN SCREEN ── */
+.login-bg {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #1B5E3B 0%, #2E7D52 60%, #F9A825 200%);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 0 0 0 0;
+}
+.login-wave {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none;
+}
+.login-wave svg { position: absolute; bottom: 0; width: 100%; }
+.login-top {
+  position: relative; z-index: 2; text-align: center;
+  padding: 60px 24px 30px;
+  width: 100%;
+}
+.login-logo {
+  font-size: 80px; margin-bottom: 12px; display: block;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+  animation: bounceIn .6s cubic-bezier(.36,.07,.19,.97);
+}
+@keyframes bounceIn { 0%{transform:scale(0.5);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+.login-title { font-size: 2.4rem; font-weight: 900; color: #fff; letter-spacing: -1px; line-height: 1.1; }
+.login-title span { color: var(--gold); }
+.login-sub { color: rgba(255,255,255,0.85); font-size: 1rem; font-weight: 600; margin-top: 8px; }
+.login-sheet {
+  position: relative; z-index: 2;
+  background: var(--white); border-radius: 36px 36px 0 0;
+  width: 100%; max-width: 460px;
+  padding: 32px 28px 40px;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.15);
+  margin-top: 20px;
+}
+.login-sheet h2 { font-size: 1.4rem; font-weight: 800; color: var(--green); margin-bottom: 6px; }
+.login-sheet p { color: var(--muted); font-size: .9rem; margin-bottom: 24px; }
+.big-input {
+  width: 100%; padding: 18px 20px; font-size: 1.3rem; font-weight: 700;
+  border: 3px solid var(--border); border-radius: var(--r);
+  font-family: 'Nunito', sans-serif;
+  outline: none; transition: .2s; background: var(--bg);
+  letter-spacing: 2px;
+}
+.big-input:focus { border-color: var(--green); background: #fff; }
+.big-input::placeholder { letter-spacing: 0; font-weight: 600; color: #bbb; font-size: 1rem; }
+.btn-big {
+  width: 100%; padding: 18px; font-size: 1.2rem; font-weight: 800;
+  background: var(--green); color: #fff; border: none;
+  border-radius: var(--r); cursor: pointer; margin-top: 14px;
+  transition: .18s; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-family: 'Nunito', sans-serif;
+}
+.btn-big:active { transform: scale(0.97); background: var(--green2); }
+.btn-big.gold { background: var(--gold); color: var(--green); }
+.btn-big.gold:active { background: #e89a00; }
+
+/* ── NUMPAD ── */
+.numpad {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0;
+}
+.nkey {
+  background: var(--bg); border: 2.5px solid var(--border); border-radius: 18px;
+  padding: 22px 10px; font-size: 1.8rem; font-weight: 800; cursor: pointer;
+  transition: .15s; color: var(--green); font-family: 'Nunito', sans-serif;
+  display: flex; flex-direction: column; align-items: center; line-height: 1;
+}
+.nkey sub { font-size: .45rem; font-weight: 600; color: var(--muted); letter-spacing: .05em; margin-top: 2px; }
+.nkey:active { background: var(--green3); border-color: var(--green); transform: scale(0.94); }
+.nkey.del { background: var(--red2); border-color: var(--red); color: var(--red); font-size: 1.4rem; }
+.nkey.enter { background: var(--green); border-color: var(--green); color: #fff; font-size: 1.1rem; font-weight: 800; }
+.pin-dots { display: flex; gap: 16px; justify-content: center; margin: 20px 0 8px; }
+.pin-dot { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--border); transition: .2s; }
+.pin-dot.filled { background: var(--green); border-color: var(--green); transform: scale(1.1); }
+.pin-dot.error { background: var(--red); border-color: var(--red); animation: shake .4s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+/* ── MAIN APP ── */
+.app { display: none; min-height: 100vh; background: var(--bg); padding-bottom: 90px; }
+.topbar {
+  background: var(--green); color: #fff;
+  padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-name { font-weight: 900; font-size: 1.1rem; }
+.topbar-sub { font-size: .75rem; opacity: .8; font-weight: 600; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+.icon-btn {
+  background: rgba(255,255,255,.15); border: none; border-radius: 12px;
+  padding: 8px 12px; color: #fff; font-size: 1.1rem; cursor: pointer;
+  font-family: 'Nunito', sans-serif; font-weight: 700; font-size: .75rem;
+  display: flex; align-items: center; gap: 4px;
+}
+.icon-btn:active { background: rgba(255,255,255,.3); }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--white); display: flex;
+  box-shadow: 0 -2px 20px rgba(0,0,0,.1);
+  z-index: 50; padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.bnav-item {
+  flex: 1; padding: 10px 4px 12px; text-align: center;
+  cursor: pointer; transition: .15s; border: none; background: none;
+  font-family: 'Nunito', sans-serif;
+}
+.bnav-icon { font-size: 1.6rem; display: block; line-height: 1; }
+.bnav-label { font-size: .65rem; font-weight: 700; color: var(--muted); margin-top: 4px; display: block; }
+.bnav-item.active .bnav-icon { transform: scale(1.15); }
+.bnav-item.active .bnav-label { color: var(--green); font-weight: 900; }
+.bnav-dot { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; margin: 0 auto 2px; display: none; }
+.bnav-item.has-alert .bnav-dot { display: block; }
+
+/* ── PANELS ── */
+.panel { display: none; padding: 18px 16px; }
+.panel.active { display: block; animation: fadeSlide .25s ease; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── HERO CARD ── */
+.hero-card {
+  background: linear-gradient(135deg, var(--green) 0%, #2E7D52 100%);
+  border-radius: 28px; padding: 24px 22px; color: #fff; margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+.hero-card::before {
+  content: ''; position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px; border-radius: 50%;
+  background: rgba(255,255,255,.07);
+}
+.hero-card::after {
+  content: ''; position: absolute; bottom: -20px; right: 20px;
+  width: 80px; height: 80px; border-radius: 50%;
+  background: rgba(249,168,37,.15);
+}
+.hero-label { font-size: .8rem; font-weight: 700; opacity: .8; text-transform: uppercase; letter-spacing: .08em; }
+.hero-amount { font-size: 2.6rem; font-weight: 900; line-height: 1.1; margin: 6px 0; }
+.hero-amount small { font-size: 1.2rem; font-weight: 700; opacity: .8; }
+.hero-change { font-size: .85rem; font-weight: 700; }
+.hero-change.up { color: #A5D6A7; }
+.hero-change.down { color: #EF9A9A; }
+.hero-row { display: flex; gap: 16px; margin-top: 16px; }
+.hero-mini { flex: 1; background: rgba(255,255,255,.12); border-radius: 14px; padding: 12px; }
+.hero-mini-lbl { font-size: .68rem; opacity: .8; font-weight: 700; }
+.hero-mini-val { font-size: 1.1rem; font-weight: 900; margin-top: 2px; }
+
+/* ── QUICK ACTIONS ── */
+.section-title { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 18px 0 10px; }
+.action-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.action-btn {
+  background: var(--white); border-radius: var(--r); padding: 14px 8px 12px;
+  text-align: center; cursor: pointer; box-shadow: var(--shadow);
+  transition: .15s; border: 2px solid transparent;
+}
+.action-btn:active { transform: scale(0.95); border-color: var(--green); }
+.action-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+.action-label { font-size: .68rem; font-weight: 800; color: var(--text); line-height: 1.2; }
+.action-btn.gold-bg { background: var(--gold2); border-color: var(--gold); }
+.action-btn.green-bg { background: var(--green3); border-color: var(--green); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--white); border-radius: 24px; padding: 18px 16px;
+  box-shadow: var(--shadow); margin-bottom: 14px;
+}
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.card-title-text { font-size: 1rem; font-weight: 800; }
+.card-link { font-size: .78rem; font-weight: 700; color: var(--green); }
+
+/* ── LOAN PROGRESS ── */
+.loan-bar-bg { background: var(--border); border-radius: 99px; height: 12px; overflow: hidden; margin: 8px 0; }
+.loan-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green) 0%, var(--gold) 100%); transition: width .6s ease; }
+.loan-info-row { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 700; }
+.loan-info-row .paid { color: var(--green); }
+.loan-info-row .left { color: var(--red); }
+
+/* ── LIST ITEMS ── */
+.list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.list-item:last-child { border-bottom: none; }
+.list-icon { width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+.list-icon.sale { background: var(--green3); }
+.list-icon.stock { background: var(--blue2); }
+.list-icon.loan { background: var(--gold2); }
+.list-icon.alert { background: var(--red2); }
+.list-body { flex: 1; min-width: 0; }
+.list-name { font-weight: 700; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-sub { font-size: .75rem; color: var(--muted); font-weight: 600; margin-top: 1px; }
+.list-right { text-align: right; flex-shrink: 0; }
+.list-amount { font-weight: 800; font-size: .95rem; }
+.list-amount.positive { color: var(--green); }
+.list-amount.negative { color: var(--red); }
+.list-date { font-size: .7rem; color: var(--muted); font-weight: 600; }
+
+/* ── PILLS ── */
+.pill-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 14px; }
+.pill-row::-webkit-scrollbar { display: none; }
+.pill { background: var(--white); border: 2px solid var(--border); border-radius: 99px; padding: 7px 16px; font-size: .78rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: .15s; }
+.pill.active { background: var(--green); color: #fff; border-color: var(--green); }
+.pill:active { transform: scale(0.96); }
+
+/* ── FORM ELEMENTS ── */
+.form-label { font-size: .85rem; font-weight: 800; color: var(--text); margin-bottom: 6px; display: block; }
+.form-sublabel { font-size: .75rem; color: var(--muted); margin-bottom: 8px; display: block; }
+.field {
+  width: 100%; padding: 15px 16px; font-size: 1rem; font-weight: 700;
+  border: 2.5px solid var(--border); border-radius: 16px;
+  font-family: 'Nunito', sans-serif; outline: none; transition: .2s;
+  background: var(--bg); color: var(--text); margin-bottom: 14px;
+}
+.field:focus { border-color: var(--green); background: #fff; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 14px 22px; border-radius: 99px; font-weight: 800; cursor: pointer;
+  font-size: .9rem; border: none; transition: .15s; font-family: 'Nunito', sans-serif;
+}
+.btn:active { transform: scale(0.96); }
+.btn-green { background: var(--green); color: #fff; width: 100%; margin-top: 4px; }
+.btn-gold { background: var(--gold); color: var(--green); }
+.btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
+.btn-red { background: var(--red); color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-sm { padding: 8px 14px; font-size: .78rem; }
+.btn-full { width: 100%; }
+
+/* ── BADGES ── */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: .7rem; font-weight: 800; }
+.badge-green { background: var(--green3); color: var(--green); }
+.badge-gold { background: var(--gold2); color: #a06800; }
+.badge-red { background: var(--red2); color: var(--red); }
+.badge-blue { background: var(--blue2); color: var(--blue); }
+
+/* ── STATS GRID ── */
+.stats-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.stat-box { background: var(--white); border-radius: 20px; padding: 18px 14px; box-shadow: var(--shadow); }
+.stat-icon { font-size: 1.6rem; margin-bottom: 8px; }
+.stat-val { font-size: 1.5rem; font-weight: 900; line-height: 1; }
+.stat-lbl { font-size: .7rem; font-weight: 700; color: var(--muted); margin-top: 4px; }
+
+/* ── PRODUCT CARD ── */
+.prod-card {
+  background: var(--white); border-radius: 20px; padding: 14px; box-shadow: var(--shadow);
+  margin-bottom: 12px; display: flex; gap: 12px; align-items: center;
+}
+.prod-emoji { font-size: 2.2rem; width: 56px; height: 56px; background: var(--bg); border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.prod-body { flex: 1; min-width: 0; }
+.prod-name { font-weight: 800; font-size: 1rem; }
+.prod-price { font-size: .82rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.prod-stock-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.stock-badge { background: var(--green3); color: var(--green); border-radius: 8px; padding: 4px 10px; font-size: .8rem; font-weight: 800; }
+.stock-badge.low { background: var(--red2); color: var(--red); }
+.prod-actions { display: flex; gap: 6px; }
+
+/* ── ALERT BOX ── */
+.alert-box {
+  border-radius: 16px; padding: 14px 16px; margin-bottom: 12px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.alert-box.warning { background: #FFF3CD; border-left: 4px solid var(--gold); }
+.alert-box.danger { background: var(--red2); border-left: 4px solid var(--red); }
+.alert-box.success { background: var(--green3); border-left: 4px solid var(--green); }
+.alert-box .alert-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 1px; }
+.alert-box .alert-body {}
+.alert-box .alert-title { font-weight: 800; font-size: .9rem; }
+.alert-box .alert-text { font-size: .8rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 200; display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; animation: fadeIn .2s; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-sheet {
+  background: var(--white); border-radius: 32px 32px 0 0;
+  width: 100%; max-width: 500px; max-height: 90vh;
+  padding: 28px 22px 40px; overflow-y: auto;
+  animation: slideUp .28s cubic-bezier(.4,0,.2,1);
+}
+@keyframes slideUp { from { transform: translateY(60px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 99px; margin: 0 auto 20px; }
+.modal-title { font-size: 1.3rem; font-weight: 900; margin-bottom: 18px; }
+
+/* ── SAVINGS PROGRESS ── */
+.sav-circle { display: flex; align-items: center; gap: 16px; padding: 16px 0; }
+.circle-wrap { position: relative; width: 80px; height: 80px; flex-shrink: 0; }
+.circle-wrap svg { transform: rotate(-90deg); }
+.circle-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.circle-pct { font-size: 1rem; font-weight: 900; color: var(--green); }
+.circle-lbl { font-size: .55rem; font-weight: 700; color: var(--muted); }
+.sav-info { flex: 1; }
+.sav-main { font-size: 1.6rem; font-weight: 900; color: var(--green); }
+.sav-sub { font-size: .82rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+/* ── ONBOARDING EMPTY STATES ── */
+.empty { text-align: center; padding: 40px 20px; }
+.empty-icon { font-size: 4rem; display: block; margin-bottom: 16px; }
+.empty h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; color: var(--green); }
+.empty p { font-size: .88rem; color: var(--muted); font-weight: 600; line-height: 1.6; }
+
+/* ── CHART BARS ── */
+.bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 80px; padding: 8px 0 0; }
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; }
+.bar { width: 100%; border-radius: 6px 6px 0 0; background: var(--green3); min-height: 4px; transition: height .5s ease; position: relative; }
+.bar.today { background: var(--green); }
+.bar-lbl { font-size: .6rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);
+  background: var(--green); color: #fff; padding: 12px 22px; border-radius: 99px;
+  font-weight: 700; font-size: .88rem; z-index: 999; opacity: 0;
+  transition: .3s; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#toast.error { background: var(--red); }
+#toast.warning { background: #E65100; }
+
+/* ── SCORE METER ── */
+.score-meter { position: relative; display: flex; flex-direction: column; align-items: center; padding: 16px 0 8px; }
+.score-arc { width: 160px; height: 80px; overflow: hidden; position: relative; }
+.score-val { font-size: 2rem; font-weight: 900; color: var(--green); }
+.score-lbl { font-size: .8rem; font-weight: 700; color: var(--muted); }
+.score-stars { font-size: 1.4rem; margin-top: 4px; }
+
+/* ── PAYMENT SCHEDULE TABLE ── */
+.pay-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.pay-table th { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 8px 6px; text-align: left; border-bottom: 2px solid var(--border); }
+.pay-table td { padding: 10px 6px; border-bottom: 1px solid var(--border); font-size: .82rem; font-weight: 600; }
+.pay-table tr.paid td { color: var(--muted); }
+.pay-table tr.next td { font-weight: 800; color: var(--green); }
+.pay-table tr.overdue td { color: var(--red); font-weight: 800; }
+
+/* ── MISC ── */
+.divider { height: 1px; background: var(--border); margin: 12px 0; }
+.text-green { color: var(--green); } .text-red { color: var(--red); } .text-gold { color: var(--gold); }
+.fw-900 { font-weight: 900; }
+.center { text-align: center; }
+.mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; }
+.gap-8 { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- ══════════ LOGIN ══════════ -->
+<div id="loginScreen" class="login-bg">
+  <div class="login-top">
+    <span class="login-logo">🏪</span>
+    <div class="login-title">Makola <span>PRO</span></div>
+    <div class="login-sub">Your Business. Your Money. Your Future.</div>
+  </div>
+  <div class="login-sheet" id="accountSheet">
+    <h2>👋 Welcome!</h2>
+    <p>Enter your account number to get started</p>
+    <input class="big-input" id="accountInput" type="text" placeholder="e.g. MK-1234" maxlength="10" autocomplete="off">
+    <button class="btn-big" onclick="startLogin()">Continue →</button>
+    <div style="margin-top:18px;text-align:center;">
+      <span style="font-size:.8rem;color:var(--muted);font-weight:600;">First time? Ask your Makola agent for your account number.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PIN SCREEN ══════════ -->
+<div id="pinScreen" style="display:none;min-height:100vh;background:var(--green);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;">
+  <div style="text-align:center;margin-bottom:30px;">
+    <div style="font-size:3rem;margin-bottom:8px;">🔐</div>
+    <div style="color:#fff;font-size:1.4rem;font-weight:900;" id="pinTitle">Enter your PIN</div>
+    <div style="color:rgba(255,255,255,.75);font-size:.88rem;font-weight:600;margin-top:6px;" id="pinSub">Your 4-digit secret number</div>
+  </div>
+  <div class="pin-dots">
+    <div class="pin-dot" id="dot0"></div>
+    <div class="pin-dot" id="dot1"></div>
+    <div class="pin-dot" id="dot2"></div>
+    <div class="pin-dot" id="dot3"></div>
+  </div>
+  <div style="max-width:320px;width:100%;">
+    <div class="numpad">
+      <button class="nkey" onclick="pinPress('1')">1<sub>—</sub></button>
+      <button class="nkey" onclick="pinPress('2')">2<sub>ABC</sub></button>
+      <button class="nkey" onclick="pinPress('3')">3<sub>DEF</sub></button>
+      <button class="nkey" onclick="pinPress('4')">4<sub>GHI</sub></button>
+      <button class="nkey" onclick="pinPress('5')">5<sub>JKL</sub></button>
+      <button class="nkey" onclick="pinPress('6')">6<sub>MNO</sub></button>
+      <button class="nkey" onclick="pinPress('7')">7<sub>PQRS</sub></button>
+      <button class="nkey" onclick="pinPress('8')">8<sub>TUV</sub></button>
+      <button class="nkey" onclick="pinPress('9')">9<sub>WXYZ</sub></button>
+      <button class="nkey del" onclick="pinClear()">⌫</button>
+      <button class="nkey" onclick="pinPress('0')">0</button>
+      <button class="nkey enter" onclick="pinSubmit()">✓</button>
+    </div>
+    <button class="btn-big" style="background:rgba(255,255,255,.15);color:#fff;font-size:.9rem;margin-top:8px;" onclick="backToAccount()">← Back</button>
+  </div>
+</div>
+
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="app" class="app">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-name" id="topName">🏪 My Business</div>
+      <div class="topbar-sub" id="topDate">Loading...</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" onclick="openModal('modalHelp')">❓ Help</button>
+      <button class="icon-btn" onclick="doLogout()">Exit</button>
+    </div>
+  </div>
+
+  <!-- ── HOME ── -->
+  <div class="panel active" id="panel-home">
+    <!-- Alerts -->
+    <div id="alertArea"></div>
+
+    <!-- Hero Revenue Card -->
+    <div class="hero-card">
+      <div class="hero-label">💰 Today's Revenue</div>
+      <div class="hero-amount"><small>₵</small><span id="todayRev">0.00</span></div>
+      <div id="revChange" class="hero-change">— no sales recorded yet</div>
+      <div class="hero-row">
+        <div class="hero-mini">
+          <div class="hero-mini-lbl">📈 This Week</div>
+          <div class="hero-mini-val" id="weekRev">₵0</div>
+        </div>
+        <div class="hero-mini">
+          <div class="hero-mini-lbl">📦 Items Sold</div>
+          <div class="hero-mini-val" id="todayItems">0</div>
+        </div>
+        <div class="hero-mini">
+          <div class="hero-mini-lbl">🏷️ Stock Value</div>
+          <div class="hero-mini-val" id="stockVal">₵0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-title">Quick Actions</div>
+    <div class="action-grid">
+      <div class="action-btn gold-bg" onclick="openModal('modalSale')">
+        <span class="action-icon">💸</span>
+        <span class="action-label">Record Sale</span>
+      </div>
+      <div class="action-btn green-bg" onclick="showPanel('stock'); setTimeout(()=>openModal('modalAddProduct'),200)">
+        <span class="action-icon">📦</span>
+        <span class="action-label">Add Stock</span>
+      </div>
+      <div class="action-btn" onclick="showPanel('loan')">
+        <span class="action-icon">🏦</span>
+        <span class="action-label">My Loan</span>
+      </div>
+      <div class="action-btn" onclick="showPanel('savings')">
+        <span class="action-icon">🐖</span>
+        <span class="action-label">Savings</span>
+      </div>
+    </div>
+
+    <!-- Sales Chart -->
+    <div class="card mt-16">
+      <div class="card-head">
+        <span class="card-title-text">📊 Sales — Last 7 Days</span>
+      </div>
+      <div class="bar-chart" id="salesChart"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px;" id="chartLabels"></div>
+    </div>
+
+    <!-- Recent Sales -->
+    <div class="card">
+      <div class="card-head">
+        <span class="card-title-text">🧾 Recent Sales</span>
+        <span class="card-link" onclick="showPanel('sales')">See all →</span>
+      </div>
+      <div id="recentSales"><div class="empty"><span class="empty-icon">🧾</span><h3>No Sales Yet</h3><p>Tap "Record Sale" above to log your first sale</p></div></div>
+    </div>
+
+    <!-- Low Stock Alerts -->
+    <div class="card" id="lowStockCard" style="display:none">
+      <div class="card-head">
+        <span class="card-title-text">⚠️ Low Stock Alerts</span>
+        <span class="card-link" onclick="showPanel('stock')">Fix it →</span>
+      </div>
+      <div id="lowStockList"></div>
+    </div>
+  </div>
+
+  <!-- ── STOCK ── -->
+  <div class="panel" id="panel-stock">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="font-size:1.3rem;font-weight:900;">📦 My Products</div>
+      <button class="btn btn-green btn-sm" onclick="openModal('modalAddProduct')">+ Add Product</button>
+    </div>
+    <div class="stats-2" style="margin-bottom:16px;">
+      <div class="stat-box">
+        <div class="stat-icon">📦</div>
+        <div class="stat-val" id="totalProducts">0</div>
+        <div class="stat-lbl">Products</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">💰</div>
+        <div class="stat-val" id="totalStockVal">₵0</div>
+        <div class="stat-lbl">Stock Value</div>
+      </div>
+    </div>
+    <div class="pill-row">
+      <div class="pill active" data-filter="all" onclick="filterProducts(this,'all')">All</div>
+      <div class="pill" data-filter="low" onclick="filterProducts(this,'low')">⚠️ Low Stock</div>
+      <div class="pill" data-filter="ok" onclick="filterProducts(this,'ok')">✅ Good Stock</div>
+    </div>
+    <div id="productList"></div>
+  </div>
+
+  <!-- ── SALES ── -->
+  <div class="panel" id="panel-sales">
+    <div style="font-size:1.3rem;font-weight:900;margin-bottom:16px;">🧾 Sales History</div>
+    <div class="stats-2" style="margin-bottom:16px;">
+      <div class="stat-box">
+        <div class="stat-icon">📈</div>
+        <div class="stat-val" id="totalRevAll">₵0</div>
+        <div class="stat-lbl">Total Revenue</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-icon">🛒</div>
+        <div class="stat-val" id="totalSalesCount">0</div>
+        <div class="stat-lbl">Total Sales</div>
+      </div>
+    </div>
+    <div class="pill-row">
+      <div class="pill active" data-period="all" onclick="filterSales(this,'all')">All Time</div>
+      <div class="pill" data-period="today" onclick="filterSales(this,'today')">Today</div>
+      <div class="pill" data-period="week" onclick="filterSales(this,'week')">This Week</div>
+      <div class="pill" data-period="month" onclick="filterSales(this,'month')">This Month</div>
+    </div>
+    <div id="salesList"></div>
+  </div>
+
+  <!-- ── LOAN ── -->
+  <div class="panel" id="panel-loan">
+    <div style="font-size:1.3rem;font-weight:900;margin-bottom:16px;">🏦 My Loan</div>
+    <div id="loanContent"></div>
+  </div>
+
+  <!-- ── SAVINGS ── -->
+  <div class="panel" id="panel-savings">
+    <div style="font-size:1.3rem;font-weight:900;margin-bottom:16px;">🐖 My Savings</div>
+    <div id="savingsContent"></div>
+  </div>
+
+  <!-- ── PROFILE ── -->
+  <div class="panel" id="panel-profile">
+    <div style="font-size:1.3rem;font-weight:900;margin-bottom:16px;">👤 My Profile</div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;">
+        <div style="width:64px;height:64px;background:var(--green3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;">🏪</div>
+        <div>
+          <div style="font-size:1.1rem;font-weight:900;" id="profileName">—</div>
+          <div style="font-size:.82rem;color:var(--muted);font-weight:600;" id="profileAccount">—</div>
+          <div class="badge badge-green mt-8" id="profileStatus">Active</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div id="profileDetails"></div>
+    </div>
+
+    <!-- Credit Score -->
+    <div class="card">
+      <div class="card-title-text" style="margin-bottom:16px;">⭐ My Credit Score</div>
+      <div class="score-meter" id="scoreMeter"></div>
+      <div class="alert-box success mt-12">
+        <div class="alert-icon">💡</div>
+        <div class="alert-body">
+          <div class="alert-title">How to improve your score</div>
+          <div class="alert-text">Pay loans on time, keep good records, and grow your savings. Higher score = bigger loans!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Actions -->
+    <div class="card">
+      <div class="card-title-text" style="margin-bottom:12px;">⚙️ Account</div>
+      <button class="btn btn-outline btn-full" style="margin-bottom:10px;" onclick="exportData()">📤 Export My Data</button>
+      <button class="btn btn-outline btn-full" style="margin-bottom:10px;color:var(--blue);" onclick="openModal('modalHelp')">❓ Help & Support</button>
+      <button class="btn btn-red btn-full" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="bnav-item active" id="nav-home" onclick="showPanel('home')">
+      <span class="bnav-dot"></span>
+      <span class="bnav-icon">🏠</span>
+      <span class="bnav-label">Home</span>
+    </button>
+    <button class="bnav-item" id="nav-stock" onclick="showPanel('stock')">
+      <span class="bnav-dot"></span>
+      <span class="bnav-icon">📦</span>
+      <span class="bnav-label">Stock</span>
+    </button>
+    <button class="bnav-item" id="nav-sales" onclick="showPanel('sales')">
+      <span class="bnav-dot"></span>
+      <span class="bnav-icon">🧾</span>
+      <span class="bnav-label">Sales</span>
+    </button>
+    <button class="bnav-item" id="nav-loan" onclick="showPanel('loan')">
+      <span class="bnav-dot"></span>
+      <span class="bnav-icon">🏦</span>
+      <span class="bnav-label">Loan</span>
+    </button>
+    <button class="bnav-item" id="nav-profile" onclick="showPanel('profile')">
+      <span class="bnav-dot"></span>
+      <span class="bnav-icon">👤</span>
+      <span class="bnav-label">Me</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ══════════ MODALS ══════════ -->
+
+<!-- Record Sale -->
+<div class="modal-overlay" id="modalSale">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💸 Record a Sale</div>
+    <label class="form-label">What did you sell?</label>
+    <select class="field" id="saleProduct">
+      <option value="">— Choose product —</option>
+    </select>
+    <label class="form-label">How many did you sell?</label>
+    <div class="field-row">
+      <input class="field" type="number" id="saleQty" min="1" value="1" placeholder="Quantity">
+      <div class="field" style="display:flex;align-items:center;gap:6px;background:#f0f0f0;cursor:default;">
+        <span style="color:var(--muted);font-size:.8rem;">Total:</span>
+        <span id="saleTotalPreview" style="font-weight:900;color:var(--green);">₵0.00</span>
+      </div>
+    </div>
+    <div id="saleStockWarning" style="display:none;" class="alert-box warning">
+      <div class="alert-icon">⚠️</div>
+      <div class="alert-body"><div class="alert-title">Low Stock After This Sale</div><div class="alert-text" id="saleStockWarnText">—</div></div>
+    </div>
+    <button class="btn btn-big gold" onclick="recordSale()" style="width:100%;font-size:1.1rem;padding:16px;">✅ Confirm Sale</button>
+    <button class="btn btn-outline btn-full mt-8" onclick="closeModal('modalSale')">Cancel</button>
+  </div>
+</div>
+
+<!-- Add / Edit Product -->
+<div class="modal-overlay" id="modalAddProduct">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="productModalTitle">📦 Add New Product</div>
+    <input type="hidden" id="editProdId">
+    <label class="form-label">Product Name</label>
+    <span class="form-sublabel">e.g. Tomatoes, Rice 50kg, Cooking Oil</span>
+    <input class="field" id="prodName" type="text" placeholder="Product name">
+    <div class="field-row">
+      <div>
+        <label class="form-label">Selling Price (₵)</label>
+        <input class="field" id="prodPrice" type="number" placeholder="0.00" min="0" step="0.01">
+      </div>
+      <div>
+        <label class="form-label">Cost Price (₵)</label>
+        <input class="field" id="prodCost" type="number" placeholder="0.00" min="0" step="0.01">
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <label class="form-label">Current Stock</label>
+        <input class="field" id="prodStock" type="number" placeholder="0" min="0">
+      </div>
+      <div>
+        <label class="form-label">Alert When Below</label>
+        <input class="field" id="prodMin" type="number" placeholder="10" min="0">
+      </div>
+    </div>
+    <label class="form-label">Emoji Icon (optional)</label>
+    <input class="field" id="prodEmoji" type="text" placeholder="🍅" maxlength="2">
+    <button class="btn btn-big" style="width:100%;background:var(--green);color:#fff;font-size:1.05rem;padding:16px;" onclick="saveProduct()">💾 Save Product</button>
+    <button class="btn btn-outline btn-full mt-8" onclick="closeModal('modalAddProduct')">Cancel</button>
+  </div>
+</div>
+
+<!-- Add Stock -->
+<div class="modal-overlay" id="modalAddStock">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">➕ Add More Stock</div>
+    <div id="addStockProdName" style="font-size:1rem;font-weight:700;margin-bottom:16px;padding:12px;background:var(--green3);border-radius:14px;color:var(--green);"></div>
+    <input type="hidden" id="addStockProdId">
+    <label class="form-label">How many units are you adding?</label>
+    <input class="field" id="addStockQty" type="number" min="1" placeholder="e.g. 50" style="font-size:1.4rem;font-weight:800;text-align:center;">
+    <button class="btn btn-big" style="width:100%;background:var(--green);color:#fff;font-size:1.05rem;padding:16px;" onclick="confirmAddStock()">✅ Add Stock</button>
+    <button class="btn btn-outline btn-full mt-8" onclick="closeModal('modalAddStock')">Cancel</button>
+  </div>
+</div>
+
+<!-- Help -->
+<div class="modal-overlay" id="modalHelp">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">❓ Help & Support</div>
+    <div class="alert-box success">
+      <div class="alert-icon">📞</div>
+      <div class="alert-body">
+        <div class="alert-title">Call Your Makola Agent</div>
+        <div class="alert-text">They can help you with any problem. Available Mon–Sat, 8am–6pm.</div>
+      </div>
+    </div>
+    <div class="mt-16" style="font-weight:800;margin-bottom:12px;">Quick Help</div>
+    <div class="list-item"><div class="list-icon sale">💸</div><div class="list-body"><div class="list-name">Record a Sale</div><div class="list-sub">Tap Home → Record Sale button. Choose product & quantity.</div></div></div>
+    <div class="list-item"><div class="list-icon stock">📦</div><div class="list-body"><div class="list-name">Add Products</div><div class="list-sub">Tap Stock tab → Add Product. Enter name, price & quantity.</div></div></div>
+    <div class="list-item"><div class="list-icon loan">🏦</div><div class="list-body"><div class="list-name">Check Your Loan</div><div class="list-sub">Tap Loan tab to see balance, payments & next due date.</div></div></div>
+    <div class="list-item"><div class="list-icon alert">🐖</div><div class="list-body"><div class="list-name">View Savings</div><div class="list-sub">Tap Savings tab to see your balance and growth.</div></div></div>
+    <button class="btn btn-outline btn-full mt-16" onclick="closeModal('modalHelp')">Close</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+let currentAccount = '';
+let pin = '';
+let pinInput = '';
+let isSettingPin = false;
+let confirmPin = '';
+let confirmStep = false;
+let CD = {}; // customerData
+
+const DEMO_DATA = {
+  account: 'MK-0001',
+  name: 'Ama Mensah',
+  phone: '0244123456',
+  location: 'Makola Market, Accra',
+  bizType: 'Food & Provisions',
+  joinDate: '2024-01-15',
+  products: [
+    {id:'p1', name:'Tomatoes (crate)', price:85, cost:60, stock:8, min:5, emoji:'🍅'},
+    {id:'p2', name:'Onions (bag 50kg)', price:120, cost:90, stock:3, min:5, emoji:'🧅'},
+    {id:'p3', name:'Cooking Oil 5L', price:55, cost:40, stock:24, min:10, emoji:'🫙'},
+    {id:'p4', name:'Rice (50kg bag)', price:280, cost:220, stock:15, min:8, emoji:'🍚'},
+  ],
+  sales: [
+    {id:'s1', productId:'p1', productName:'Tomatoes (crate)', qty:2, price:85, total:170, date: today(-1)+'T09:15:00'},
+    {id:'s2', productId:'p3', productName:'Cooking Oil 5L', qty:5, price:55, total:275, date: today(-1)+'T11:30:00'},
+    {id:'s3', productId:'p4', productName:'Rice (50kg bag)', qty:1, price:280, total:280, date: today(-2)+'T10:00:00'},
+    {id:'s4', productId:'p2', productName:'Onions (bag 50kg)', qty:1, price:120, total:120, date: today(-2)+'T14:00:00'},
+    {id:'s5', productId:'p1', productName:'Tomatoes (crate)', qty:3, price:85, total:255, date: today(-3)+'T08:30:00'},
+    {id:'s6', productId:'p3', productName:'Cooking Oil 5L', qty:2, price:55, total:110, date: today(-4)+'T16:00:00'},
+    {id:'s7', productId:'p4', productName:'Rice (50kg bag)', qty:2, price:280, total:560, date: today(-5)+'T09:00:00'},
+  ],
+  loan: {
+    amount: 2000,
+    totalRepayable: 2200,
+    repaid: 1320,
+    startDate: '2024-11-01',
+    dueDate: '2025-05-01',
+    installment: 220,
+    dueDay: 1,
+    payments: [
+      {date:'2024-11-01', amount:220, note:'Nov'},
+      {date:'2024-12-02', amount:220, note:'Dec'},
+      {date:'2025-01-03', amount:220, note:'Jan'},
+      {date:'2025-02-03', amount:220, note:'Feb'},
+      {date:'2025-03-01', amount:220, note:'Mar'},
+      {date:'2025-04-01', amount:220, note:'Apr'},
+    ]
+  },
+  savings: {
+    balance: 840,
+    target: 2000,
+    targetName: 'New Stock Fund',
+    monthlyGoal: 200,
+    deposits: [
+      {date:'2024-11-01', amount:200},
+      {date:'2024-12-01', amount:200},
+      {date:'2025-01-01', amount:200},
+      {date:'2025-02-01', amount:140},
+      {date:'2025-03-01', amount:100},
+    ]
+  }
+};
+
+function today(offset=0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().split('T')[0];
+}
+function fmt(n) { return '₵' + parseFloat(n||0).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function fmtD(d) { return new Date(d).toLocaleDateString('en-GH',{day:'numeric',month:'short',year:'numeric'}); }
+function fmtShort(d) { return new Date(d).toLocaleDateString('en-GH',{day:'numeric',month:'short'}); }
+function isToday(d) { return d.startsWith(today()); }
+function isThisWeek(d) { const dd=new Date(d), now=new Date(), start=new Date(now); start.setDate(now.getDate()-6); return dd>=start; }
+function isThisMonth(d) { return d.startsWith(today().substring(0,7)); }
+
+function save() { localStorage.setItem('makola_'+currentAccount, JSON.stringify(CD)); }
+function load() {
+  const raw = localStorage.getItem('makola_'+currentAccount);
+  if (raw) { CD = JSON.parse(raw); }
+  else {
+    // Use demo data for MK-0001, blank for others
+    if (currentAccount === 'MK-0001') CD = JSON.parse(JSON.stringify(DEMO_DATA));
+    else CD = { account: currentAccount, name: 'My Business', phone: '', location: '', bizType: '', joinDate: today(), products: [], sales: [], loan: null, savings: { balance: 0, target: 1000, targetName: 'Savings Goal', monthlyGoal: 100, deposits: [] } };
+    save();
+  }
+}
+function getPin() { return localStorage.getItem('pin_'+currentAccount)||''; }
+function setPin(p) { localStorage.setItem('pin_'+currentAccount, p); }
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+function startLogin() {
+  const acc = document.getElementById('accountInput').value.trim().toUpperCase();
+  if (!acc) { showToast('⚠️ Enter your account number', 'warning'); return; }
+  currentAccount = acc;
+  const existingPin = getPin();
+  isSettingPin = !existingPin;
+  pinInput = '';
+  confirmStep = false;
+  document.getElementById('pinTitle').textContent = isSettingPin ? '🔑 Create a PIN' : '🔐 Enter your PIN';
+  document.getElementById('pinSub').textContent = isSettingPin ? 'Choose a 4-digit PIN you will remember' : 'Your 4-digit secret number';
+  updateDots();
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('pinScreen').style.display = 'flex';
+}
+function pinPress(n) {
+  if (pinInput.length >= 4) return;
+  pinInput += n;
+  updateDots();
+  if (pinInput.length === 4) setTimeout(pinSubmit, 400);
+}
+function pinClear() { if (pinInput.length > 0) { pinInput = pinInput.slice(0,-1); updateDots(); } }
+function updateDots() {
+  for (let i=0;i<4;i++) {
+    const d = document.getElementById('dot'+i);
+    d.classList.toggle('filled', i < pinInput.length);
+    d.classList.remove('error');
+  }
+}
+function pinError() {
+  for (let i=0;i<4;i++) document.getElementById('dot'+i).classList.add('error');
+  setTimeout(() => { pinInput=''; updateDots(); }, 700);
+}
+function pinSubmit() {
+  if (pinInput.length !== 4) return;
+  if (isSettingPin) {
+    if (!confirmStep) {
+      confirmPin = pinInput;
+      pinInput = '';
+      confirmStep = true;
+      document.getElementById('pinTitle').textContent = '🔑 Confirm PIN';
+      document.getElementById('pinSub').textContent = 'Enter your PIN again to confirm';
+      updateDots();
+    } else {
+      if (pinInput === confirmPin) {
+        setPin(pinInput);
+        loginSuccess();
+      } else {
+        showToast('❌ PINs do not match. Try again.', 'error');
+        pinError();
+        confirmStep = false;
+        confirmPin = '';
+      }
+    }
+  } else {
+    if (pinInput === getPin()) {
+      loginSuccess();
+    } else {
+      showToast('❌ Wrong PIN. Try again.', 'error');
+      pinError();
+    }
+  }
+}
+function loginSuccess() {
+  document.getElementById('pinScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  load();
+  renderAll();
+  showToast('✅ Welcome back!');
+}
+function backToAccount() {
+  document.getElementById('pinScreen').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+}
+function doLogout() {
+  if (!confirm('Exit Makola?')) return;
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('accountInput').value = '';
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  const nb = document.getElementById('nav-'+name);
+  if (nb) nb.classList.add('active');
+  if (name==='home') renderHome();
+  if (name==='stock') renderStock();
+  if (name==='sales') renderSales();
+  if (name==='loan') renderLoan();
+  if (name==='savings') renderSavings();
+  if (name==='profile') renderProfile();
+  window.scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════
+function renderAll() {
+  renderHome();
+  document.getElementById('topName').textContent = '🏪 ' + (CD.name || 'My Business');
+  const now = new Date();
+  document.getElementById('topDate').textContent = now.toLocaleDateString('en-GH',{weekday:'long',day:'numeric',month:'long'});
+}
+
+function renderHome() {
+  // Today's revenue
+  const todaySales = CD.sales.filter(s => isToday(s.date));
+  const todayRev = todaySales.reduce((a,s)=>a+s.total,0);
+  const weekSales = CD.sales.filter(s => isThisWeek(s.date));
+  const weekRev = weekSales.reduce((a,s)=>a+s.total,0);
+  const stockVal = CD.products.reduce((a,p)=>a+(p.price*p.stock),0);
+  const todayItems = todaySales.reduce((a,s)=>a+s.qty,0);
+
+  document.getElementById('todayRev').textContent = todayRev.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  document.getElementById('weekRev').textContent = fmt(weekRev);
+  document.getElementById('todayItems').textContent = todayItems;
+  document.getElementById('stockVal').textContent = fmt(stockVal);
+
+  // Yday comparison
+  const ydaySales = CD.sales.filter(s => s.date.startsWith(today(-1)));
+  const ydayRev = ydaySales.reduce((a,s)=>a+s.total,0);
+  const changeEl = document.getElementById('revChange');
+  if (ydayRev > 0) {
+    const diff = ((todayRev - ydayRev) / ydayRev * 100).toFixed(0);
+    changeEl.className = 'hero-change ' + (diff >= 0 ? 'up' : 'down');
+    changeEl.textContent = (diff >= 0 ? '▲ +' : '▼ ') + Math.abs(diff) + '% vs yesterday';
+  } else { changeEl.textContent = '— Record sales to track growth'; changeEl.className = 'hero-change'; }
+
+  // Chart
+  renderChart();
+
+  // Recent sales
+  const recentEl = document.getElementById('recentSales');
+  const recent = [...CD.sales].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  if (recent.length === 0) {
+    recentEl.innerHTML = '<div class="empty"><span class="empty-icon">🧾</span><h3>No Sales Yet</h3><p>Tap "Record Sale" to log your first sale</p></div>';
+  } else {
+    recentEl.innerHTML = recent.map(s=>`
+      <div class="list-item">
+        <div class="list-icon sale">💸</div>
+        <div class="list-body">
+          <div class="list-name">${s.productName}</div>
+          <div class="list-sub">${s.qty} units · ${fmtShort(s.date)}</div>
+        </div>
+        <div class="list-right">
+          <div class="list-amount positive">${fmt(s.total)}</div>
+          <div class="list-date">${new Date(s.date).toLocaleTimeString('en-GH',{hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Low stock alerts
+  const lowProds = CD.products.filter(p => p.stock <= (p.min||10));
+  document.getElementById('lowStockCard').style.display = lowProds.length ? 'block' : 'none';
+  if (lowProds.length) {
+    document.getElementById('lowStockList').innerHTML = lowProds.map(p=>`
+      <div class="list-item">
+        <div class="list-icon alert">${p.emoji||'📦'}</div>
+        <div class="list-body">
+          <div class="list-name">${p.name}</div>
+          <div class="list-sub">Only ${p.stock} units left</div>
+        </div>
+        <div class="list-right">
+          <button class="btn btn-gold btn-sm" onclick="openAddStock('${p.id}')">+ Restock</button>
+        </div>
+      </div>`).join('');
+  }
+
+  // Alert area
+  renderAlerts();
+}
+
+function renderAlerts() {
+  const alerts = [];
+  const loan = CD.loan;
+  if (loan && !loan.fullyPaid) {
+    const rem = loan.totalRepayable - loan.repaid;
+    const pct = Math.round(loan.repaid / loan.totalRepayable * 100);
+    if (pct < 100) {
+      alerts.push(`<div class="alert-box warning"><div class="alert-icon">🏦</div><div class="alert-body"><div class="alert-title">Loan: ${fmt(rem)} remaining (${pct}% paid)</div><div class="alert-text">Next payment due ${fmtD(loan.dueDate)}. Tap Loan tab for details.</div></div></div>`);
+    }
+  }
+  const lowStk = CD.products.filter(p=>p.stock<=0);
+  if (lowStk.length) alerts.push(`<div class="alert-box danger"><div class="alert-icon">🚨</div><div class="alert-body"><div class="alert-title">${lowStk.length} product(s) OUT OF STOCK</div><div class="alert-text">${lowStk.map(p=>p.name).join(', ')}</div></div></div>`);
+  document.getElementById('alertArea').innerHTML = alerts.join('');
+}
+
+function renderChart() {
+  const days = [];
+  for (let i=6;i>=0;i--) days.push(today(-i));
+  const maxVal = Math.max(...days.map(d => CD.sales.filter(s=>s.date.startsWith(d)).reduce((a,s)=>a+s.total,0)), 1);
+  const chartEl = document.getElementById('salesChart');
+  const labelsEl = document.getElementById('chartLabels');
+  chartEl.innerHTML = days.map((d,i)=>{
+    const val = CD.sales.filter(s=>s.date.startsWith(d)).reduce((a,s)=>a+s.total,0);
+    const h = Math.max(Math.round(val/maxVal*100), 4);
+    const isT = d===today();
+    return `<div class="bar-wrap"><div class="bar ${isT?'today':''}" style="height:${h}%" title="${fmt(val)}"></div></div>`;
+  }).join('');
+  labelsEl.innerHTML = days.map(d=>{
+    const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const n = new Date(d).getDay();
+    const isT = d===today();
+    return `<span style="flex:1;text-align:center;font-size:.6rem;font-weight:${isT?'900':'600'};color:${isT?'var(--green)':'var(--muted)'}">${isT?'Today':names[n]}</span>`;
+  }).join('');
+}
+
+function renderStock() {
+  const prods = CD.products;
+  document.getElementById('totalProducts').textContent = prods.length;
+  document.getElementById('totalStockVal').textContent = fmt(prods.reduce((a,p)=>a+(p.price*p.stock),0));
+  
+  const filter = document.querySelector('#panel-stock .pill.active')?.dataset?.filter || 'all';
+  let filtered = prods;
+  if (filter==='low') filtered = prods.filter(p=>p.stock<=(p.min||10));
+  if (filter==='ok') filtered = prods.filter(p=>p.stock>(p.min||10));
+
+  const el = document.getElementById('productList');
+  if (filtered.length === 0) {
+    el.innerHTML = filter==='all' ?
+      '<div class="empty"><span class="empty-icon">📦</span><h3>No Products Yet</h3><p>Add your first product to start tracking your stock and sales</p><br><button class="btn btn-green" onclick="openModal(\'modalAddProduct\')">+ Add Your First Product</button></div>' :
+      '<div class="empty"><span class="empty-icon">✅</span><h3>All Good!</h3><p>No products match this filter</p></div>';
+    return;
+  }
+  el.innerHTML = filtered.map(p => {
+    const isLow = p.stock <= (p.min||10);
+    const profit = p.cost ? (p.price - p.cost) : null;
+    return `
+    <div class="prod-card">
+      <div class="prod-emoji">${p.emoji||'📦'}</div>
+      <div class="prod-body">
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-price">${fmt(p.price)} each${profit!==null?' · Profit: '+fmt(profit):''}</div>
+        <div class="prod-stock-row">
+          <div class="stock-badge ${isLow?'low':''}">${p.stock} units ${isLow?'⚠️ LOW':''}</div>
+          <div class="gap-8">
+            <button class="btn btn-gold btn-sm" onclick="openAddStock('${p.id}')">+ Add</button>
+            <button class="btn btn-outline btn-sm" onclick="editProduct('${p.id}')">✏️</button>
+            <button class="btn btn-outline btn-sm" style="color:var(--red)" onclick="deleteProduct('${p.id}')">🗑️</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterProducts(el, f) {
+  document.querySelectorAll('#panel-stock .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  renderStock();
+}
+
+function renderSales() {
+  const total = CD.sales.reduce((a,s)=>a+s.total,0);
+  document.getElementById('totalRevAll').textContent = fmt(total);
+  document.getElementById('totalSalesCount').textContent = CD.sales.length;
+
+  const period = document.querySelector('#panel-sales .pill.active')?.dataset?.period || 'all';
+  let filtered = CD.sales;
+  if (period==='today') filtered = CD.sales.filter(s=>isToday(s.date));
+  if (period==='week') filtered = CD.sales.filter(s=>isThisWeek(s.date));
+  if (period==='month') filtered = CD.sales.filter(s=>isThisMonth(s.date));
+  filtered = [...filtered].sort((a,b)=>b.date.localeCompare(a.date));
+
+  const el = document.getElementById('salesList');
+  if (filtered.length === 0) {
+    el.innerHTML = '<div class="empty"><span class="empty-icon">🧾</span><h3>No Sales Found</h3><p>No sales recorded for this period</p></div>';
+    return;
+  }
+  // Group by date
+  const groups = {};
+  filtered.forEach(s => {
+    const d = s.date.split('T')[0];
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(s);
+  });
+  el.innerHTML = Object.entries(groups).map(([d,sales])=>{
+    const dayTotal = sales.reduce((a,s)=>a+s.total,0);
+    return `
+    <div style="margin-bottom:8px;">
+      <div style="font-size:.75rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:8px 0 4px;">${isToday(d)?'📅 Today':fmtShort(d)} · <span style="color:var(--green)">${fmt(dayTotal)}</span></div>
+      <div class="card" style="margin-bottom:4px;">
+        ${sales.map(s=>`
+          <div class="list-item">
+            <div class="list-icon sale">💸</div>
+            <div class="list-body">
+              <div class="list-name">${s.productName}</div>
+              <div class="list-sub">${s.qty} × ${fmt(s.price)}</div>
+            </div>
+            <div class="list-right">
+              <div class="list-amount positive">${fmt(s.total)}</div>
+              <div class="list-date">${new Date(s.date).toLocaleTimeString('en-GH',{hour:'2-digit',minute:'2-digit'})}</div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterSales(el, p) {
+  document.querySelectorAll('#panel-sales .pill').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  renderSales();
+}
+
+function renderLoan() {
+  const el = document.getElementById('loanContent');
+  const loan = CD.loan;
+  if (!loan) {
+    el.innerHTML = `
+      <div class="empty">
+        <span class="empty-icon">🏦</span>
+        <h3>No Active Loan</h3>
+        <p>You don't have an active loan. Talk to your Makola agent to apply for a business loan.</p>
+      </div>
+      <div class="alert-box success" style="margin-top:16px;">
+        <div class="alert-icon">💡</div>
+        <div class="alert-body">
+          <div class="alert-title">Build Your Credit</div>
+          <div class="alert-text">Save regularly and keep good records to qualify for your first loan.</div>
+        </div>
+      </div>`;
+    return;
+  }
+  const rem = loan.totalRepayable - loan.repaid;
+  const pct = Math.round(loan.repaid / loan.totalRepayable * 100);
+  const installmentsLeft = Math.ceil(rem / loan.installment);
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title-text" style="margin-bottom:16px;">💳 Loan Summary</div>
+      <div class="stats-2">
+        <div class="stat-box">
+          <div class="stat-icon">💰</div>
+          <div class="stat-val">${fmt(loan.amount)}</div>
+          <div class="stat-lbl">Loan Amount</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-val" style="color:var(--red)">${fmt(rem)}</div>
+          <div class="stat-lbl">Remaining</div>
+        </div>
+      </div>
+      <div style="margin:14px 0 8px;font-size:.8rem;font-weight:800;display:flex;justify-content:space-between;">
+        <span style="color:var(--green)">✅ Paid: ${fmt(loan.repaid)}</span>
+        <span>${pct}%</span>
+        <span style="color:var(--red)">⏳ Left: ${fmt(rem)}</span>
+      </div>
+      <div class="loan-bar-bg"><div class="loan-bar-fill" style="width:${pct}%"></div></div>
+      <div class="divider"></div>
+      <div class="list-item" style="padding:8px 0">
+        <div class="list-icon loan">📅</div>
+        <div class="list-body"><div class="list-name">Next Payment Due</div><div class="list-sub">${fmtD(loan.dueDate)}</div></div>
+        <div class="list-right"><div class="list-amount">${fmt(loan.installment)}</div></div>
+      </div>
+      <div class="list-item" style="padding:8px 0">
+        <div class="list-icon loan">🔢</div>
+        <div class="list-body"><div class="list-name">Installments Left</div><div class="list-sub">Paying ${fmt(loan.installment)} each</div></div>
+        <div class="list-right"><div class="list-amount">${installmentsLeft}</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title-text" style="margin-bottom:12px;">📜 Payment History</div>
+      <table class="pay-table">
+        <thead><tr><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+          ${loan.payments.map((p,i)=>`<tr class="paid"><td>${fmtD(p.date)}</td><td>${fmt(p.amount)}</td><td><span class="badge badge-green">✅ Paid</span></td></tr>`).join('')}
+          ${installmentsLeft > 0 ? `<tr class="next"><td>${fmtD(loan.dueDate)}</td><td>${fmt(loan.installment)}</td><td><span class="badge badge-gold">⏳ Due</span></td></tr>` : ''}
+        </tbody>
+      </table>
+    </div>
+    <div class="alert-box ${pct>=80?'success':'warning'}">
+      <div class="alert-icon">${pct>=80?'🎉':'💪'}</div>
+      <div class="alert-body">
+        <div class="alert-title">${pct>=80?'Almost Done! Keep Going!':'Stay On Track'}</div>
+        <div class="alert-text">${pct>=80?'You\'ve paid '+pct+'% of your loan. '+(installmentsLeft<=1?'Just one more payment!':'Only '+installmentsLeft+' payments left!'):'Pay your installments on time to keep a good credit score and qualify for bigger loans.'}</div>
+      </div>
+    </div>`;
+}
+
+function renderSavings() {
+  const el = document.getElementById('savingsContent');
+  const sav = CD.savings;
+  const pct = Math.min(Math.round(sav.balance / sav.target * 100), 100);
+  const left = Math.max(sav.target - sav.balance, 0);
+  const monthsLeft = left > 0 ? Math.ceil(left / (sav.monthlyGoal||100)) : 0;
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="card-title-text" style="margin-bottom:4px;">🐖 ${sav.targetName}</div>
+      <div class="sav-circle">
+        <div class="circle-wrap">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="34" fill="none" stroke="var(--border)" stroke-width="8"/>
+            <circle cx="40" cy="40" r="34" fill="none" stroke="var(--green)" stroke-width="8"
+              stroke-dasharray="${Math.round(2*3.14159*34)}"
+              stroke-dashoffset="${Math.round(2*3.14159*34 * (1-pct/100))}"
+              stroke-linecap="round" style="transition:stroke-dashoffset .8s ease"/>
+          </svg>
+          <div class="circle-num">
+            <span class="circle-pct">${pct}%</span>
+            <span class="circle-lbl">of goal</span>
+          </div>
+        </div>
+        <div class="sav-info">
+          <div class="sav-main">${fmt(sav.balance)}</div>
+          <div class="sav-sub">Goal: ${fmt(sav.target)}</div>
+          <div class="sav-sub" style="color:var(--muted)">Saved: <strong style="color:var(--green)">${fmt(sav.balance)}</strong></div>
+          ${left>0?`<div class="sav-sub" style="color:var(--muted)">Still need: <strong style="color:var(--red)">${fmt(left)}</strong></div>`:''}
+        </div>
+      </div>
+      <div class="loan-bar-bg"><div class="loan-bar-fill" style="width:${pct}%"></div></div>
+      ${monthsLeft>0?`<div style="font-size:.78rem;font-weight:700;color:var(--muted);margin-top:8px;text-align:center;">At ${fmt(sav.monthlyGoal)}/month → Goal in ~${monthsLeft} month${monthsLeft>1?'s':''}</div>`:''}
+    </div>
+    <div class="card">
+      <div class="card-title-text" style="margin-bottom:12px;">📅 Deposit History</div>
+      ${sav.deposits.length===0 ? '<div class="empty"><span class="empty-icon">🐖</span><h3>No deposits yet</h3></div>' :
+        [...sav.deposits].reverse().map(d=>`
+          <div class="list-item">
+            <div class="list-icon" style="background:var(--green3)">🐖</div>
+            <div class="list-body"><div class="list-name">Deposit</div><div class="list-sub">${fmtD(d.date)}</div></div>
+            <div class="list-right"><div class="list-amount positive">${fmt(d.amount)}</div></div>
+          </div>`).join('')
+      }
+    </div>
+    <div class="alert-box ${pct>=50?'success':'warning'}">
+      <div class="alert-icon">${pct>=50?'🌟':'💡'}</div>
+      <div class="alert-body">
+        <div class="alert-title">${pct>=100?'🎉 Goal Reached!':pct>=50?'Great Progress!':'Keep Saving!'}</div>
+        <div class="alert-text">${pct>=100?'You\'ve reached your savings goal! Talk to your agent about your next goal.':pct>=50?'You\'re over halfway to your goal. Keep it up!':'Every small deposit counts. Try to save '+fmt(sav.monthlyGoal)+' this month.'}</div>
+      </div>
+    </div>`;
+}
+
+function renderProfile() {
+  document.getElementById('profileName').textContent = CD.name || 'My Business';
+  document.getElementById('profileAccount').textContent = '🔑 Account: ' + currentAccount;
+  
+  const details = [
+    CD.phone && {icon:'📞', label:'Phone', val: CD.phone},
+    CD.location && {icon:'📍', label:'Location', val: CD.location},
+    CD.bizType && {icon:'🏪', label:'Business Type', val: CD.bizType},
+    CD.joinDate && {icon:'📅', label:'Member Since', val: fmtD(CD.joinDate)},
+  ].filter(Boolean);
+
+  document.getElementById('profileDetails').innerHTML = details.map(d=>`
+    <div class="list-item">
+      <div class="list-icon" style="background:var(--green3)">${d.icon}</div>
+      <div class="list-body"><div class="list-name">${d.val}</div><div class="list-sub">${d.label}</div></div>
+    </div>`).join('');
+
+  // Credit score
+  const totalSales = CD.sales.reduce((a,s)=>a+s.total,0);
+  const hasLoan = !!CD.loan;
+  const loanPct = hasLoan ? Math.round(CD.loan.repaid/CD.loan.totalRepayable*100) : 0;
+  const score = Math.min(Math.round(40 + (totalSales/100)*10 + loanPct*0.4 + (CD.savings.balance/10)), 100);
+  const scoreLabel = score>=80?'Excellent':score>=60?'Good':score>=40?'Fair':'Building';
+  const scoreColor = score>=80?'var(--green)':score>=60?'var(--gold)':'var(--red)';
+  const stars = '⭐'.repeat(Math.min(Math.round(score/20),5));
+  document.getElementById('scoreMeter').innerHTML = `
+    <div class="score-val" style="font-size:3rem;color:${scoreColor}">${score}</div>
+    <div class="score-stars">${stars}</div>
+    <div class="score-lbl" style="margin-top:6px;">${scoreLabel} Credit Profile</div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center;">
+      <span class="badge badge-green">💸 ${CD.sales.length} Sales Recorded</span>
+      ${hasLoan?`<span class="badge badge-gold">🏦 ${loanPct}% Loan Paid</span>`:''}
+      <span class="badge badge-blue">🐖 ${fmt(CD.savings.balance)} Saved</span>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════
+document.getElementById('saleProduct').addEventListener('change', updateSalePreview);
+document.getElementById('saleQty').addEventListener('input', updateSalePreview);
+
+function openModal(id) {
+  if (id==='modalSale') populateSaleProducts();
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target===o) o.classList.remove('open'); });
+});
+
+function populateSaleProducts() {
+  const sel = document.getElementById('saleProduct');
+  sel.innerHTML = '<option value="">— Choose product —</option>' +
+    CD.products.filter(p=>p.stock>0).map(p=>`<option value="${p.id}" data-price="${p.price}" data-stock="${p.stock}">${p.emoji||'📦'} ${p.name} (${p.stock} left)</option>`).join('');
+  document.getElementById('saleQty').value = 1;
+  updateSalePreview();
+}
+
+function updateSalePreview() {
+  const sel = document.getElementById('saleProduct');
+  const opt = sel.selectedOptions[0];
+  const qty = parseInt(document.getElementById('saleQty').value)||0;
+  if (!opt || !opt.value) { document.getElementById('saleTotalPreview').textContent='₵0.00'; return; }
+  const price = parseFloat(opt.dataset.price);
+  const stock = parseInt(opt.dataset.stock);
+  document.getElementById('saleTotalPreview').textContent = fmt(price*qty);
+  const remaining = stock - qty;
+  const warnEl = document.getElementById('saleStockWarning');
+  if (remaining <= 0) { warnEl.style.display='flex'; warnEl.className='alert-box danger'; document.getElementById('saleStockWarnText').textContent=`Not enough stock! Only ${stock} units available.`; }
+  else if (remaining < 5) { warnEl.style.display='flex'; warnEl.className='alert-box warning'; document.getElementById('saleStockWarnText').textContent=`Only ${remaining} units will remain after this sale.`; }
+  else { warnEl.style.display='none'; }
+}
+
+function recordSale() {
+  const sel = document.getElementById('saleProduct');
+  const prodId = sel.value;
+  const qty = parseInt(document.getElementById('saleQty').value)||0;
+  if (!prodId) { showToast('⚠️ Choose a product', 'warning'); return; }
+  if (qty < 1) { showToast('⚠️ Enter a valid quantity', 'warning'); return; }
+  const prod = CD.products.find(p=>p.id===prodId);
+  if (!prod) return;
+  if (prod.stock < qty) { showToast(`❌ Only ${prod.stock} units in stock`, 'error'); return; }
+  prod.stock -= qty;
+  CD.sales.push({ id: 'S'+Date.now(), productId:prod.id, productName:prod.name, qty, price:prod.price, total:prod.price*qty, date: new Date().toISOString() });
+  save();
+  closeModal('modalSale');
+  renderAll();
+  showToast(`✅ Sale recorded! ${fmt(prod.price*qty)}`);
+}
+
+function saveProduct() {
+  const name = document.getElementById('prodName').value.trim();
+  const price = parseFloat(document.getElementById('prodPrice').value);
+  const cost = parseFloat(document.getElementById('prodCost').value)||0;
+  const stock = parseInt(document.getElementById('prodStock').value)||0;
+  const min = parseInt(document.getElementById('prodMin').value)||10;
+  const emoji = document.getElementById('prodEmoji').value.trim()||'📦';
+  if (!name || isNaN(price)) { showToast('⚠️ Enter product name and price', 'warning'); return; }
+  const editId = document.getElementById('editProdId').value;
+  if (editId) {
+    const idx = CD.products.findIndex(p=>p.id===editId);
+    if (idx>=0) CD.products[idx] = {...CD.products[idx], name, price, cost, stock, min, emoji};
+  } else {
+    CD.products.push({id:'P'+Date.now(), name, price, cost, stock, min, emoji});
+  }
+  save();
+  closeModal('modalAddProduct');
+  renderStock();
+  renderHome();
+  showToast(editId ? '✅ Product updated' : '✅ Product added');
+}
+
+function editProduct(id) {
+  const p = CD.products.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('editProdId').value = id;
+  document.getElementById('productModalTitle').textContent = '✏️ Edit Product';
+  document.getElementById('prodName').value = p.name;
+  document.getElementById('prodPrice').value = p.price;
+  document.getElementById('prodCost').value = p.cost||'';
+  document.getElementById('prodStock').value = p.stock;
+  document.getElementById('prodMin').value = p.min||10;
+  document.getElementById('prodEmoji').value = p.emoji||'';
+  openModal('modalAddProduct');
+}
+
+function deleteProduct(id) {
+  const p = CD.products.find(x=>x.id===id);
+  if (!p) return;
+  if (!confirm(`Delete "${p.name}"?\n\nThis cannot be undone.`)) return;
+  CD.products = CD.products.filter(x=>x.id!==id);
+  save();
+  renderStock();
+  showToast(`🗑️ "${p.name}" deleted`);
+}
+
+function openAddStock(id) {
+  const p = CD.products.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('addStockProdId').value = id;
+  document.getElementById('addStockProdName').textContent = (p.emoji||'📦') + ' ' + p.name + ' · Currently: ' + p.stock + ' units';
+  document.getElementById('addStockQty').value = '';
+  openModal('modalAddStock');
+}
+
+function confirmAddStock() {
+  const id = document.getElementById('addStockProdId').value;
+  const qty = parseInt(document.getElementById('addStockQty').value)||0;
+  if (qty < 1) { showToast('⚠️ Enter quantity to add', 'warning'); return; }
+  const p = CD.products.find(x=>x.id===id);
+  if (!p) return;
+  p.stock += qty;
+  save();
+  closeModal('modalAddStock');
+  renderStock();
+  renderHome();
+  showToast(`✅ Added ${qty} units to ${p.name}`);
+}
+
+function exportData() {
+  const data = { account: currentAccount, name: CD.name, exported: new Date().toISOString(), products: CD.products, sales: CD.sales };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'makola_'+currentAccount+'_'+today()+'.json';
+  a.click();
+  showToast('📤 Data exported');
+}
+
+// ═══════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════
+let toastTimer;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (type?' '+type:'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.className='', 2800);
+}
+
+// ══ AUTO-LOGIN ══
+const saved = sessionStorage.getItem('makola_session');
+if (saved) {
+  currentAccount = saved;
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  load();
+  renderAll();
+}
+document.getElementById('accountInput').addEventListener('keypress', e => { if (e.key==='Enter') startLogin(); });
+</script>
+</body>
+</html>
